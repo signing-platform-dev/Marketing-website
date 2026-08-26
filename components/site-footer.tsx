@@ -2,19 +2,19 @@ const footerGroups = [
   {
     title: "Explore",
     links: [
-      ["How it works", "#how-it-works"],
-      ["Solutions", "#solutions"],
-      ["Platform", "#platform"],
-      ["Trust", "#trust"],
+      ["How it works", "/#how-it-works"],
+      ["Solutions", "/solutions"],
+      ["Platform", "/#platform"],
+      ["Trust", "/#trust"],
     ],
   },
   {
     title: "Industries",
     links: [
-      ["Banking", "#solutions"],
-      ["Healthcare", "#solutions"],
-      ["Government", "#solutions"],
-      ["Insurance", "#solutions"],
+      ["Banking", "/solutions/banking"],
+      ["Healthcare", "/solutions/healthcare"],
+      ["Government", "/solutions/government"],
+      ["Insurance", "/solutions/insurance"],
     ],
   },
 ];
@@ -24,7 +24,7 @@ export function SiteFooter() {
     <footer className="border-t border-white/10 bg-[var(--signy-ink)] py-14 text-white">
       <div className="signy-shell grid gap-12 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
         <div>
-          <a href="#top" className="inline-flex items-center gap-3 text-xl font-semibold tracking-[-0.035em]" aria-label="Signy home">
+          <a href="/" className="inline-flex items-center gap-3 text-xl font-semibold tracking-[-0.035em]" aria-label="Signy home">
             <span className="signy-mark signy-mark-on-dark" aria-hidden="true"><span /></span>
             Signy
           </a>
