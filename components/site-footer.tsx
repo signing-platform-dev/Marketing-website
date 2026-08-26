@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const footerGroups = [
   {
     title: "Explore",
@@ -24,10 +26,10 @@ export function SiteFooter() {
     <footer className="border-t border-white/10 bg-[var(--signy-ink)] py-14 text-white">
       <div className="signy-shell grid gap-12 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
         <div>
-          <a href="/" className="inline-flex items-center gap-3 text-xl font-semibold tracking-[-0.035em]" aria-label="Signy home">
+          <Link href="/" className="inline-flex items-center gap-3 text-xl font-semibold tracking-[-0.035em]" aria-label="Signy home">
             <span className="signy-mark signy-mark-on-dark" aria-hidden="true"><span /></span>
             Signy
-          </a>
+          </Link>
           <p className="mt-5 max-w-sm text-sm leading-6 text-white/58">
             A public product experience for understanding where Signy can fit into document-signing workflows. Product claims remain evidence-gated while the platform matures.
           </p>
@@ -38,7 +40,7 @@ export function SiteFooter() {
             <div className="text-xs font-semibold uppercase tracking-[0.16em] text-white/42">{group.title}</div>
             <div className="mt-4 flex flex-col gap-3 text-sm text-white/72">
               {group.links.map(([label, href]) => (
-                <a key={label} href={href} className="transition-colors hover:text-white">{label}</a>
+                <Link key={label} href={href} className="transition-colors hover:text-white">{label}</Link>
               ))}
             </div>
           </div>
