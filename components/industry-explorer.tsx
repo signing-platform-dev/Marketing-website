@@ -1,78 +1,28 @@
 "use client";
 
+import { industries } from "@/content/industries";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
-const industries = [
-  {
-    id: "banking",
-    label: "Banking",
-    eyebrow: "Branch and service workflows",
-    problem: "Move customer agreements through a signing step without turning the signing tool into the core banking system.",
-    flow: ["Customer context", "Agreement prepared", "Signing step", "Completed record"],
-    outcome: "A clearer handoff between the business process and the signing experience.",
-  },
-  {
-    id: "healthcare",
-    label: "Healthcare",
-    eyebrow: "Consent and intake workflows",
-    problem: "Help staff move an approved consent or acknowledgement through signing while preserving a simple patient-facing experience.",
-    flow: ["Patient context", "Approved form", "Review and sign", "Record returned"],
-    outcome: "A focused signing step that can sit beside existing clinical and administrative systems.",
-  },
-  {
-    id: "government",
-    label: "Government",
-    eyebrow: "Citizen service workflows",
-    problem: "Create a consistent signing experience for service desks where documents and approvals originate in another business system.",
-    flow: ["Service request", "Document ready", "Citizen signing", "Completion"],
-    outcome: "A repeatable signing journey that does not require replacing the source system.",
-  },
-  {
-    id: "insurance",
-    label: "Insurance",
-    eyebrow: "Policy and claims workflows",
-    problem: "Route documents that need acknowledgement or signature through a controlled step and return the result to the surrounding process.",
-    flow: ["Case context", "Document prepared", "Signer action", "Record available"],
-    outcome: "A cleaner bridge between customer interaction and document completion.",
-  },
-  {
-    id: "education",
-    label: "Education",
-    eyebrow: "Enrollment and administration",
-    problem: "Support document-signing moments in enrollment or administration without creating a second student-management platform.",
-    flow: ["Student context", "Approved document", "Review and sign", "Completed record"],
-    outcome: "A signing layer that can remain narrow and understandable.",
-  },
-  {
-    id: "professional",
-    label: "Professional services",
-    eyebrow: "Agreements and acknowledgements",
-    problem: "Give staff and clients a straightforward signing path for approved documents while preserving the surrounding business workflow.",
-    flow: ["Client context", "Agreement ready", "Signing step", "Record retained"],
-    outcome: "Less friction around the moment a document needs to be signed.",
-  },
-];
-
 export function IndustryExplorer() {
-  const [activeId, setActiveId] = useState(industries[0].id);
-  const active = industries.find((industry) => industry.id === activeId) ?? industries[0];
+  const [activeSlug, setActiveSlug] = useState(industries[0].slug);
+  const active = industries.find((industry) => industry.slug === activeSlug) ?? industries[0];
   const reduceMotion = useReducedMotion();
 
   return (
     <div className="industry-explorer">
       <div className="industry-tabs" role="tablist" aria-label="Illustrative industry stories">
         {industries.map((industry) => {
-          const selected = industry.id === active.id;
+          const selected = industry.slug === active.slug;
           return (
             <button
-              key={industry.id}
+              key={industry.slug}
               type="button"
               role="tab"
               aria-selected={selected}
-              aria-controls={`industry-panel-${industry.id}`}
-              id={`industry-tab-${industry.id}`}
-              onClick={() => setActiveId(industry.id)}
+              aria-controls={`industry-panel-${industry.slug}`}
+              id={`industry-tab-${industry.slug}`}
+              onClick={() => setActiveSlug(industry.slug)}
               className={selected ? "industry-tab industry-tab-active" : "industry-tab"}
             >
               <span>{industry.label}</span>
@@ -85,10 +35,10 @@ export function IndustryExplorer() {
       <div className="min-w-0">
         <AnimatePresence mode="wait" initial={false}>
           <motion.article
-            key={active.id}
-            id={`industry-panel-${active.id}`}
+            key={active.slug}
+            id={`industry-panel-${active.slug}`}
             role="tabpanel"
-            aria-labelledby={`industry-tab-${active.id}`}
+            aria-labelledby={`industry-tab-${active.slug}`}
             initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
@@ -114,6 +64,10 @@ export function IndustryExplorer() {
                 <p className="mt-1.5 text-sm leading-6">{active.outcome}</p>
               </div>
             </div>
+
+            <a href={`/solutions/${active.slug}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold">
+              Explore the {active.label} story <span aria-hidden="true">↗</span>
+            </a>
           </motion.article>
         </AnimatePresence>
       </div>
