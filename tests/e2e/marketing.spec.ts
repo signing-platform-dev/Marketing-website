@@ -33,6 +33,8 @@ test("mobile header collapses the CTA into an accessible menu", async ({ page })
 });
 
 test("key marketing pages have no serious or critical automated accessibility violations", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
   for (const path of ["/", "/how-it-works", "/trust", "/request-demo"]) {
     await page.goto(path);
 
