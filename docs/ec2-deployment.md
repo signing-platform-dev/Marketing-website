@@ -11,6 +11,21 @@ This application is intentionally configured with Next.js `basePath: "/marketing
 
 The marketing app listens only on `127.0.0.1:3010`; Nginx is the public entry point.
 
+## Verified live topology — 2026-08-26
+
+The EC2 host was inspected read-only before cutover:
+
+- Ubuntu 24.04.4 LTS
+- Nginx configuration valid
+- HTTPS already active on port 443 with Let's Encrypt
+- HTTP port 80 redirects to HTTPS
+- `/` serves `/home/ubuntu/admin-portal/dist`
+- `/platform-admin/` serves the protected Platform Control static surface
+- `/mock-erp/` serves the Mock ERP static surface
+- `/api/` and `/health` proxy to the signing API on port 5054
+- port 3010 is free and reserved for the marketing service
+- Node/npm are not currently installed on the host
+
 ## Pre-cutover rules
 
 1. Do not remove or replace the existing root Nginx location.
