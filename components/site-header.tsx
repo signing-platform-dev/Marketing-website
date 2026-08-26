@@ -7,11 +7,13 @@ const links = [
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-[var(--signy-border)] bg-[color:var(--signy-canvas)]/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-[color:var(--signy-border)]/80 bg-[color:var(--signy-canvas)]/88 backdrop-blur-xl">
       <div className="signy-shell flex min-h-20 items-center justify-between gap-6">
-        <a href="#top" className="text-xl font-semibold tracking-[-0.03em]" aria-label="Signy home">
+        <a href="#top" className="inline-flex items-center gap-3 text-xl font-semibold tracking-[-0.04em]" aria-label="Signy home">
+          <span className="signy-mark" aria-hidden="true"><span /></span>
           Signy
         </a>
+
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 text-sm text-[var(--signy-muted)] md:flex">
           {links.map((link) => (
             <a key={link.href} href={link.href} className="transition-colors hover:text-[var(--signy-ink)]">
@@ -19,11 +21,13 @@ export function SiteHeader() {
             </a>
           ))}
         </nav>
+
         <a
           href="#demo"
-          className="rounded-full bg-[var(--signy-ink)] px-5 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5"
+          className="button-dark"
         >
           Request a demo
+          <span aria-hidden="true">↗</span>
         </a>
       </div>
     </header>
