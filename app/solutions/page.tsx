@@ -1,6 +1,7 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { industries } from "@/content/industries";
+import Link from "next/link";
 
 export default function SolutionsPage() {
   return (
@@ -21,7 +22,7 @@ export default function SolutionsPage() {
       <section className="signy-shell py-20 sm:py-28">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {industries.map((industry, index) => (
-            <a key={industry.slug} href={`/solutions/${industry.slug}`} className="group rounded-[1.6rem] border border-[var(--signy-border)] bg-white p-6 shadow-[0_10px_35px_rgba(16,26,25,0.04)] transition-transform hover:-translate-y-1">
+            <Link key={industry.slug} href={`/solutions/${industry.slug}`} className="group rounded-[1.6rem] border border-[var(--signy-border)] bg-white p-6 shadow-[0_10px_35px_rgba(16,26,25,0.04)] transition-transform hover:-translate-y-1">
               <div className="flex items-start justify-between gap-5">
                 <span className="text-xs font-semibold tracking-[0.16em] text-[var(--signy-accent-strong)]">0{index + 1}</span>
                 <span className="text-[var(--signy-muted)] transition-transform group-hover:translate-x-1" aria-hidden="true">↗</span>
@@ -29,7 +30,7 @@ export default function SolutionsPage() {
               <div className="mt-14 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--signy-muted)]">{industry.eyebrow}</div>
               <h2 className="mt-3 text-2xl font-semibold tracking-[-0.035em]">{industry.label}</h2>
               <p className="mt-4 text-sm leading-6 text-[var(--signy-muted)]">{industry.outcome}</p>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
