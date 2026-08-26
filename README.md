@@ -47,3 +47,5 @@ Public product, hardware, integration, security, evidence, privacy, compliance, 
 ## Pre-launch state
 
 The site is intentionally not production-hosted or publicly indexed yet. Demo/contact submission, analytics, final domain metadata, privacy/legal content, deployment controls and production launch gates will be added in later Track M work.
+
+The workflow copy and industry pages in this foundation are product-story examples. They do not by themselves authorize new public claims about hardware availability, certifications, compliance, SLAs, security guarantees, scale, or production readiness.
