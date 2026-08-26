@@ -33,17 +33,19 @@ export function SiteHeader() {
             Request a demo
             <span aria-hidden="true">↗</span>
           </Link>
-          <button
-            type="button"
-            className="mobile-menu-button lg:hidden"
-            aria-label={open ? "Close navigation" : "Open navigation"}
-            aria-expanded={open}
-            aria-controls="mobile-navigation"
-            onClick={() => setOpen((value) => !value)}
-          >
-            <span className={open ? "mobile-menu-line mobile-menu-line-one-open" : "mobile-menu-line"} />
-            <span className={open ? "mobile-menu-line mobile-menu-line-two-open" : "mobile-menu-line"} />
-          </button>
+          <div className="lg:hidden">
+            <button
+              type="button"
+              className="mobile-menu-button"
+              aria-label={open ? "Close navigation" : "Open navigation"}
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+              onClick={() => setOpen((value) => !value)}
+            >
+              <span className={open ? "mobile-menu-line mobile-menu-line-one-open" : "mobile-menu-line"} />
+              <span className={open ? "mobile-menu-line mobile-menu-line-two-open" : "mobile-menu-line"} />
+            </button>
+          </div>
         </div>
       </div>
 

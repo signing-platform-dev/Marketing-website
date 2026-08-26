@@ -7,10 +7,16 @@ import { getPublishableClaims } from "@/content/claims/public-claims";
 import Link from "next/link";
 
 const platformSurfaces = [
-  ["01", "Desktop signing", "A focused signing experience for desk and branch workflows."],
-  ["02", "Tablet signing", "A touch-first signing experience for mobile or counter-based workflows."],
-  ["03", "Administration", "Operational visibility and tenant administration belong outside the signer journey."],
-  ["04", "Integration", "The signing layer should connect to the business process around it rather than replace that process."],
+  ["01", "Desktop signing", "A focused experience for desk and branch signing moments."],
+  ["02", "Tablet signing", "A touch-first experience for counter or mobile signing moments."],
+  ["03", "Administration", "Operational oversight stays separate from the signer-facing flow."],
+  ["04", "Integration", "The signing layer is designed to sit inside the business process around it."],
+];
+
+const trustPrinciples = [
+  ["01", "Clear scope", "Understand where the signing step starts, ends and hands control back to the wider workflow."],
+  ["02", "Specific statements", "Product claims stay tied to capability that can be supported and demonstrated."],
+  ["03", "Fit before promise", "The workflow and deployment context are understood before broad commitments are made."],
 ];
 
 export default function Home() {
@@ -28,13 +34,13 @@ export default function Home() {
           <div className="max-w-2xl">
             <div className="eyebrow-pill">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--signy-accent)]" />
-              Public product experience · Track M
+              Document signing · connected to the work around it
             </div>
             <h1 className="mt-7 text-[clamp(3.35rem,7vw,6.4rem)] font-semibold leading-[0.88] tracking-[-0.067em]">
               Make the signing step feel like part of the workflow.
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-[var(--signy-muted)] sm:text-xl">
-              {primaryClaim} Signy is being shaped as a focused layer between the document that needs attention, the person who needs to sign, and the system that needs the completed result.
+              {primaryClaim} Keep the signing moment focused for the signer while the surrounding business process keeps its context and control.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/request-demo" className="button-dark button-large">
@@ -45,9 +51,9 @@ export default function Home() {
               </Link>
             </div>
             <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--signy-border)] pt-5 text-xs font-medium text-[var(--signy-muted)]">
-              <span>Evidence-gated public claims</span>
-              <span>Designed for multiple organizational contexts</span>
-              <span>Built separately from the Admin Portal</span>
+              <span>A clear signing journey</span>
+              <span>Designed around existing workflows</span>
+              <span>Scope kept specific and verifiable</span>
             </div>
           </div>
 
@@ -63,7 +69,7 @@ export default function Home() {
               <h2 className="section-title mt-4">One clear signing story.</h2>
             </div>
             <p className="m-0 max-w-2xl text-lg leading-8 text-[var(--signy-muted)] lg:justify-self-end">
-              The surrounding business process can differ by industry. The public story stays simple: prepare what needs attention, route it to the right signing experience, complete the signing step, and return a completed record to the controlled workflow.
+              From an approved document to a completed record, the journey stays understandable: prepare what needs attention, route it to the right signing experience, complete the signing step and return the result to the controlled workflow.
             </p>
           </div>
           <div className="mt-14">
@@ -79,7 +85,7 @@ export default function Home() {
             <h2 className="section-title mt-4 max-w-2xl">Start with the work people are already trying to finish.</h2>
           </div>
           <p className="m-0 max-w-xl text-base leading-7 text-[var(--signy-muted)] lg:justify-self-end">
-            These are illustrative workflow stories, not claims that every configuration is generally available. Each industry page separates the business problem, the signing moment, and the evidence-backed product capability.
+            Explore how the same signing layer can sit inside different operational journeys. Each story focuses on the business handoff around the signing moment, so you can see where Signy may fit without replacing the systems you already depend on.
           </p>
         </div>
         <IndustryExplorer />
@@ -89,11 +95,11 @@ export default function Home() {
         <div className="signy-shell">
           <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-end">
             <div>
-              <p className="section-kicker section-kicker-dark">Platform story</p>
+              <p className="section-kicker section-kicker-dark">Platform</p>
               <h2 className="section-title mt-4 max-w-2xl text-white">Technology that stays behind the signing story.</h2>
             </div>
             <p className="m-0 max-w-2xl text-lg leading-8 text-white/62 lg:justify-self-end">
-              The marketing site introduces product surfaces as their wording is approved. The goal is not to bury visitors in architecture; it is to show where each experience sits in the end-to-end journey.
+              Signy is structured around distinct product surfaces with distinct jobs. The signer-facing experience stays focused while administration, operational oversight and integration sit around it rather than competing with it.
             </p>
           </div>
 
@@ -118,20 +124,17 @@ export default function Home() {
             <div>
               <div className="eyebrow-pill eyebrow-pill-dark">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--signy-accent)]" />
-                Public Claims Register
+                Trust by design
               </div>
-              <h2 className="section-title mt-7 max-w-3xl">A marketing claim should be able to point back to evidence.</h2>
+              <h2 className="section-title mt-7 max-w-3xl">Confidence starts with clear boundaries.</h2>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--signy-muted)]">
-                Product, hardware, integration, security, performance, availability, compliance, and certification statements are not treated as interchangeable marketing copy. They move through an explicit evidence state before they are allowed onto the public site.
+                A trustworthy product story should make it easy to understand what Signy does, what remains in the surrounding business system and which statements can be supported today. Roadmap ideas stay roadmap ideas until they are ready to become promises.
               </p>
+              <Link href="/trust" className="button-light mt-7">Explore our trust approach <span aria-hidden="true">↗</span></Link>
             </div>
 
-            <div className="claim-ledger" aria-label="Example public claim lifecycle">
-              {[
-                ["01", "Evidence captured", "Audit, test, legal or product evidence exists"],
-                ["02", "Wording approved", "The public sentence matches what the evidence proves"],
-                ["03", "Published", "Only verified wording becomes eligible for the site"],
-              ].map(([number, title, description]) => (
+            <div className="claim-ledger" aria-label="Signy trust principles">
+              {trustPrinciples.map(([number, title, description]) => (
                 <div key={number} className="claim-row">
                   <span className="claim-number">{number}</span>
                   <div>
@@ -154,7 +157,7 @@ export default function Home() {
               Show us the document-signing moment in your workflow.
             </h2>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-[var(--signy-muted)]">
-              The demo path asks for the organization, industry and workflow context needed to prepare a useful follow-up. Submission remains disabled in preview environments until the secure delivery destination is configured.
+              Tell us about your organization, industry and signing workflow. We’ll use that context to shape a useful product conversation around the moment a document needs to move from ready to signed.
             </p>
             <div className="mt-9 flex justify-center">
               <Link href="/request-demo" className="button-dark button-large">Request a demo <span aria-hidden="true">↗</span></Link>
