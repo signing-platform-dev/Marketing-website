@@ -6,8 +6,8 @@ This application is intentionally configured with Next.js `basePath: "/marketing
 
 - `/` — existing Admin Portal
 - `/marketing` — this marketing website
-- `/mock-erp` — existing Mock ERP
-- `/platform-control` — existing Platform Control
+- `/mock-erp/` — existing Mock ERP
+- `/platform-admin/` — existing protected Platform Control surface
 
 The marketing app listens only on `127.0.0.1:3010`; Nginx is the public entry point.
 
@@ -28,10 +28,10 @@ The marketing app listens only on `127.0.0.1:3010`; Nginx is the public entry po
 
 ## Environment
 
-Create `/etc/signy/marketing.env` with restrictive permissions. For the current DuckDNS host while HTTP is still in use:
+Create `/etc/signy/marketing.env` with restrictive permissions. The current EC2 host already has HTTPS enabled, so use:
 
 ```ini
-NEXT_PUBLIC_SITE_URL=http://signplatform.duckdns.org
+NEXT_PUBLIC_SITE_URL=https://signplatform.duckdns.org
 NEXT_PUBLIC_SITE_INDEXABLE=false
 CONTACT_DELIVERY_URL=
 CONTACT_DELIVERY_TOKEN=
@@ -39,7 +39,7 @@ CONTACT_DELIVERY_TOKEN=
 
 The deployment script sources this file before `next build`, because `NEXT_PUBLIC_*` values used in generated metadata must be present at build time as well as runtime.
 
-When HTTPS is enabled, change the canonical origin to `https://signplatform.duckdns.org` and rebuild before any indexing is enabled.
+Keep indexing disabled until the public launch gates are explicitly approved.
 
 ## Service installation
 
@@ -95,7 +95,7 @@ The service must not be publicly exposed on port 3010.
 
 ## Nginx cutover
 
-Back up the active server configuration first. Then add the two location blocks from `deploy/ec2/nginx-marketing.conf` inside the existing `server {}` for `signplatform.duckdns.org`.
+Back up the active server configuration first. Then add the two location blocks from `deploy/ec2/nginx-marketing.conf` inside the existing HTTPS `server {}` for `signplatform.duckdns.org`.
 
 Validate before reloading:
 
@@ -114,15 +114,15 @@ sudo systemctl reload nginx
 After reload:
 
 ```bash
-curl -I http://signplatform.duckdns.org/
-curl -I http://signplatform.duckdns.org/marketing
-curl -I http://signplatform.duckdns.org/marketing/how-it-works
-curl -I http://signplatform.duckdns.org/marketing/request-demo
-curl -I http://signplatform.duckdns.org/mock-erp
-curl -I http://signplatform.duckdns.org/platform-control
+curl -I https://signplatform.duckdns.org/
+curl -I https://signplatform.duckdns.org/marketing
+curl -I https://signplatform.duckdns.org/marketing/how-it-works
+curl -I https://signplatform.duckdns.org/marketing/request-demo
+curl -I https://signplatform.duckdns.org/mock-erp/
+curl -I https://signplatform.duckdns.org/platform-admin/
 ```
 
-The first, Mock ERP and Platform Control routes must continue to behave as they did before the change.
+The Admin Portal, Mock ERP and protected Platform Control routes must continue to behave as they did before the change.
 
 ## Rollback
 
