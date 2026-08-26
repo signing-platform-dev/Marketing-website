@@ -37,7 +37,7 @@ export function SiteFooter() {
             Signy
           </Link>
           <p className="mt-5 max-w-sm text-sm leading-6 text-white/58">
-            A public product experience for understanding where Signy can fit into document-signing workflows. Material product claims remain evidence-gated while the platform matures.
+            Signy helps organizations fit document signing into the workflows they already use, with a focused signing experience and clear handoffs to the systems around it.
           </p>
         </div>
 
@@ -53,8 +53,8 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="signy-shell mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/42 sm:flex-row sm:items-center sm:justify-between">
-        <span>© 2026 Signy. Public website under active development.</span>
-        <span>No certification or availability claim is implied by this preview.</span>
+        <span>© 2026 Signy.</span>
+        <span>Availability and deployment scope are confirmed for each implementation.</span>
       </div>
     </footer>
   );
