@@ -43,7 +43,7 @@ export function SiteFooter() {
 
         {footerGroups.map((group) => (
           <div key={group.title}>
-            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-white/42">{group.title}</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-white/50">{group.title}</div>
             <div className="mt-4 flex flex-col gap-3 text-sm text-white/72">
               {group.links.map(([label, href]) => (
                 <Link key={label} href={href} className="transition-colors hover:text-white">{label}</Link>
@@ -52,7 +52,7 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="signy-shell mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/42 sm:flex-row sm:items-center sm:justify-between">
+      <div className="signy-shell mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
         <span>© 2026 Signy.</span>
         <span>Availability and deployment scope are confirmed for each implementation.</span>
       </div>
