@@ -2,6 +2,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getIndustry, industries } from "@/content/industries";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 type IndustryPageProps = {
@@ -41,7 +42,7 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
       <section className="border-b border-[var(--signy-border)] bg-white py-20 sm:py-28">
         <div className="signy-shell grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <div>
-            <a href="/solutions" className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--signy-accent-strong)]">← All industries</a>
+            <Link href="/solutions" className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--signy-accent-strong)]">← All industries</Link>
             <div className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--signy-muted)]">{industry.eyebrow}</div>
             <h1 className="mt-4 text-[clamp(3.4rem,7vw,6rem)] font-semibold leading-[0.91] tracking-[-0.065em]">{industry.label}</h1>
           </div>
@@ -95,7 +96,7 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
               Hardware support, integrations, security properties, compliance, certification, availability, scale and production-readiness statements remain governed by the Public Claims Register and the formal audit evidence.
             </p>
           </div>
-          <a href="/#demo" className="button-dark button-large">Discuss this workflow <span aria-hidden="true">↗</span></a>
+          <Link href="/#demo" className="button-dark button-large">Discuss this workflow <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
 
