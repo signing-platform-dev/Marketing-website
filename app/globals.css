@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --signy-ink: #101a19;
+  --signy-muted: #5d6967;
+  --signy-canvas: #f6f7f3;
+  --signy-surface: #ffffff;
+  --signy-border: #dce2dc;
+  --signy-accent: #d9a62e;
+  --signy-accent-strong: #b88113;
+  --signy-success: #276749;
+  --signy-warning: #8a5a10;
+  --signy-danger: #a13b32;
+  --signy-radius-sm: 0.75rem;
+  --signy-radius-md: 1.25rem;
+  --signy-radius-lg: 2rem;
+  --signy-shadow-soft: 0 24px 70px rgba(16, 26, 25, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--signy-canvas);
+  color: var(--signy-ink);
+  font-family: Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--signy-accent) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--signy-accent);
+  outline-offset: 3px;
+}
+
+.signy-shell {
+  width: min(1180px, calc(100% - 2rem));
+  margin-inline: auto;
+}
