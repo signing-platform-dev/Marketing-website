@@ -2,6 +2,7 @@
 set -euo pipefail
 
 EXPECTED_SHA="${EXPECTED_SHA:-}"
+ENV_FILE="${ENV_FILE:-/etc/signy/marketing.env}"
 
 if [[ -n "$(git status --porcelain)" ]]; then
   echo "STOP: working tree is not clean"
@@ -19,6 +20,16 @@ if [[ -n "$EXPECTED_SHA" && "$(git rev-parse HEAD)" != "$EXPECTED_SHA" ]]; then
   echo "Actual:   $(git rev-parse HEAD)"
   exit 1
 fi
+
+if [[ ! -r "$ENV_FILE" ]]; then
+  echo "STOP: environment file is missing or unreadable: $ENV_FILE"
+  exit 1
+fi
+
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
 
 npm ci
 npm run lint
