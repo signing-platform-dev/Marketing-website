@@ -1,5 +1,6 @@
 "use client";
 
+import { withBasePath } from "@/lib/routing";
 import type { FormEvent } from "react";
 import { useState } from "react";
 
@@ -51,7 +52,7 @@ export function LeadForm({ intent, enabled }: LeadFormProps) {
     setMessage("");
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(withBasePath("/api/contact"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -122,7 +123,7 @@ export function LeadForm({ intent, enabled }: LeadFormProps) {
 
       <label className="mt-6 flex items-start gap-3 text-sm leading-6 text-[var(--signy-muted)]">
         <input name="consent" type="checkbox" required className="mt-1 h-4 w-4 accent-[var(--signy-ink)]" />
-        <span>I agree that Signy may use these details to respond to this enquiry. See the <a className="font-medium text-[var(--signy-ink)] underline underline-offset-4" href="/privacy">privacy information</a>.</span>
+        <span>I agree that Signy may use these details to respond to this enquiry. See the <a className="font-medium text-[var(--signy-ink)] underline underline-offset-4" href={withBasePath("/privacy")}>privacy information</a>.</span>
       </label>
 
       <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

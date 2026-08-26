@@ -2,50 +2,47 @@
 
 Public marketing and product experience for the Signy signing platform.
 
-## Track M role
-
-This repository is the public commercial/product-story surface for Signy. It is separate from the Admin Portal and from the formal Stage 0–10 remediation sequence.
-
-The website may explain product value, signing workflows and industry use cases while the formal audit continues, but material product claims remain evidence-gated through the Public Claims Register.
-
-## Current foundation
-
-- Next.js 16 / React 19 / TypeScript
-- Tailwind CSS 4 visual system
-- Motion-powered product storytelling
-- responsive homepage
-- interactive industry explorer
-- `/solutions` index
-- static industry pages for Banking, Healthcare, Government, Insurance, Education and Professional Services
-- Public Claims Register with automated publishability tests
-- accessibility and reduced-motion baseline
-- SEO metadata with indexing disabled before launch
-- GitHub Actions quality gate: lint, type-check, unit tests, production build
+The application is implemented with Next.js, React, TypeScript and Tailwind CSS. It is designed to be hosted under the `/marketing` base path when deployed to the shared Signy EC2 host, while the existing Admin Portal remains at `/`.
 
 ## Local development
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Quality checks:
+With the configured base path, the local application is available at:
+
+```text
+http://localhost:3000/marketing
+```
+
+## Quality gates
 
 ```bash
 npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:e2e
 ```
 
-## Public-claims rule
+GitHub Actions runs the same core quality gates plus Chromium browser and accessibility acceptance.
 
-A marketing statement must not be presented as verified merely because the capability is planned, implemented in code, shown in a mock-up, or appears in internal documentation.
+## Production hosting
 
-Public product, hardware, integration, security, evidence, privacy, compliance, certification, performance, availability, scale, customer-outcome and production-readiness claims must follow the version-controlled claims register and the applicable audit/legal/test evidence.
+The current accepted public preview remains available through Vercel while EC2 migration is completed.
 
-## Pre-launch state
+The intended EC2 route is:
 
-The site is intentionally not production-hosted or publicly indexed yet. Demo/contact submission, analytics, final domain metadata, privacy/legal content, deployment controls and production launch gates will be added in later Track M work.
+```text
+https://signplatform.duckdns.org/marketing
+```
 
-The workflow copy and industry pages in this foundation are product-story examples. They do not by themselves authorize new public claims about hardware availability, certifications, compliance, SLAs, security guarantees, scale, or production readiness.
+The marketing service is isolated behind Nginx and binds only to loopback port `3010`.
+
+See `docs/ec2-deployment.md` for the verified EC2 topology, deployment steps, smoke checks and rollback procedure.
+
+## Launch controls
+
+Search indexing remains disabled until the public launch gates are explicitly approved. Demo/contact submission also remains disabled until the secure delivery endpoint is intentionally configured.

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { withBasePath } from "./lib/routing";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -19,7 +20,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run start",
-    url: "http://127.0.0.1:3000",
+    url: `http://127.0.0.1:3000${withBasePath("/")}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

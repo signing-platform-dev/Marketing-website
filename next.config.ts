@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { publicBasePath } from "./lib/routing";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -8,6 +9,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  basePath: publicBasePath,
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
