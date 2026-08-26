@@ -2,34 +2,25 @@
 
 Public marketing and product experience for the Signy signing platform.
 
-## Track M purpose
+## Track M role
 
-This repository is the public product-marketing surface described by **Track M — Public Marketing Website and Product Story** in the Signing Platform Remediation and Maturity Implementation Plan. It is intentionally separate from the Admin Portal and production signing services.
+This repository is the public commercial/product-story surface for Signy. It is separate from the Admin Portal and from the formal Stage 0–10 remediation sequence.
 
-The website should help a first-time visitor understand:
+The website may explain product value, signing workflows and industry use cases while the formal audit continues, but material product claims remain evidence-gated through the Public Claims Register.
 
-1. what Signy does;
-2. how a signing journey works;
-3. how Signy may fit their industry or workflow;
-4. which trust claims are actually supported by evidence; and
-5. how to request a demonstration or contact the team.
+## Current foundation
 
-## Foundation stack
-
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS 4
-- Motion for React
-- Zod
-- Vitest
-- GitHub Actions
-
-Advanced motion libraries, CMS infrastructure, analytics, and external services are added only when a demonstrated requirement justifies them.
-
-## Public claims rule
-
-Material product, device, integration, security, evidence, privacy, compliance, certification, performance, availability, scale, customer-outcome, and production-readiness claims must be represented in `content/claims/public-claims.ts` and may be published only when their status and evidence permit it.
+- Next.js 16 / React 19 / TypeScript
+- Tailwind CSS 4 visual system
+- Motion-powered product storytelling
+- responsive homepage
+- interactive industry explorer
+- `/solutions` index
+- static industry pages for Banking, Healthcare, Government, Insurance, Education and Professional Services
+- Public Claims Register with automated publishability tests
+- accessibility and reduced-motion baseline
+- SEO metadata with indexing disabled before launch
+- GitHub Actions quality gate: lint, type-check, unit tests, production build
 
 ## Local development
 
@@ -47,6 +38,12 @@ npm test
 npm run build
 ```
 
-## Current status
+## Public-claims rule
 
-Foundation work is in progress. Search-engine indexing is deliberately disabled until the domain, launch readiness, public claims, privacy/legal content, and production deployment are approved.
+A marketing statement must not be presented as verified merely because the capability is planned, implemented in code, shown in a mock-up, or appears in internal documentation.
+
+Public product, hardware, integration, security, evidence, privacy, compliance, certification, performance, availability, scale, customer-outcome and production-readiness claims must follow the version-controlled claims register and the applicable audit/legal/test evidence.
+
+## Pre-launch state
+
+The site is intentionally not production-hosted or publicly indexed yet. Demo/contact submission, analytics, final domain metadata, privacy/legal content, deployment controls and production launch gates will be added in later Track M work.
