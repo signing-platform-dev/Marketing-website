@@ -37,6 +37,8 @@ CONTACT_DELIVERY_URL=
 CONTACT_DELIVERY_TOKEN=
 ```
 
+The deployment script sources this file before `next build`, because `NEXT_PUBLIC_*` values used in generated metadata must be present at build time as well as runtime.
+
 When HTTPS is enabled, change the canonical origin to `https://signplatform.duckdns.org` and rebuild before any indexing is enabled.
 
 ## Service installation
@@ -46,6 +48,8 @@ Create a dedicated service account if one does not already exist:
 ```bash
 sudo useradd --system --home /opt/signy/marketing-website --shell /usr/sbin/nologin signy-marketing
 ```
+
+Use the server's existing approved private-repository access method to place the checkout at `/opt/signy/marketing-website`; do not copy personal GitHub credentials or tokens into the service unit.
 
 Make the checked-out application readable by that account, then install the unit:
 
@@ -66,9 +70,18 @@ If npm is not `/usr/bin/npm`, edit `ExecStart` in the installed unit to use the 
 
 ## Build and local service acceptance
 
-From `/opt/signy/marketing-website`:
+The preferred path is the guarded deployment script:
 
 ```bash
+EXPECTED_SHA=<accepted-main-sha> ./scripts/ec2-deploy.sh
+```
+
+For a manual build, load the same environment before building:
+
+```bash
+set -a
+source /etc/signy/marketing.env
+set +a
 npm ci
 npm run lint
 npm run typecheck
