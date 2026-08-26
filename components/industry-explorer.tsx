@@ -2,6 +2,7 @@
 
 import { industries } from "@/content/industries";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
 
 export function IndustryExplorer() {
@@ -65,9 +66,9 @@ export function IndustryExplorer() {
               </div>
             </div>
 
-            <a href={`/solutions/${active.slug}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold">
+            <Link href={`/solutions/${active.slug}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold">
               Explore the {active.label} story <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </motion.article>
         </AnimatePresence>
       </div>
