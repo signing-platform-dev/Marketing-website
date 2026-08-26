@@ -40,7 +40,7 @@ const websiteJsonLd = {
 };
 
 const accessibleTheme = {
-  "--signy-accent-strong": "#8f6009",
+  "--signy-accent-strong": "#8b5c08",
 } as React.CSSProperties;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
