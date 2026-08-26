@@ -14,16 +14,15 @@ const footerGroups = [
     links: [
       ["Solutions by industry", "/solutions"],
       ["Use cases", "/use-cases"],
-      ["Request a demo", "/#demo"],
+      ["Request a demo", "/request-demo"],
+      ["Contact", "/contact"],
     ],
   },
   {
-    title: "Industries",
+    title: "Information",
     links: [
-      ["Banking", "/solutions/banking"],
-      ["Healthcare", "/solutions/healthcare"],
-      ["Government", "/solutions/government"],
-      ["Insurance", "/solutions/insurance"],
+      ["Privacy", "/privacy"],
+      ["Legal", "/legal"],
     ],
   },
 ];

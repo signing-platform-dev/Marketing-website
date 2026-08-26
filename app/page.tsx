@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WorkflowPreview } from "@/components/workflow-preview";
 import { getPublishableClaims } from "@/content/claims/public-claims";
+import Link from "next/link";
 
 const platformSurfaces = [
   ["01", "Desktop signing", "A focused signing experience for desk and branch workflows."],
@@ -36,12 +37,12 @@ export default function Home() {
               {primaryClaim} Signy is being shaped as a focused layer between the document that needs attention, the person who needs to sign, and the system that needs the completed result.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#demo" className="button-dark button-large">
+              <Link href="/request-demo" className="button-dark button-large">
                 Request a demo <span aria-hidden="true">↗</span>
-              </a>
-              <a href="#how-it-works" className="button-light button-large">
-                Explore the journey <span aria-hidden="true">↓</span>
-              </a>
+              </Link>
+              <Link href="/how-it-works" className="button-light button-large">
+                Explore the journey <span aria-hidden="true">↗</span>
+              </Link>
             </div>
             <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--signy-border)] pt-5 text-xs font-medium text-[var(--signy-muted)]">
               <span>Evidence-gated public claims</span>
@@ -78,7 +79,7 @@ export default function Home() {
             <h2 className="section-title mt-4 max-w-2xl">Start with the work people are already trying to finish.</h2>
           </div>
           <p className="m-0 max-w-xl text-base leading-7 text-[var(--signy-muted)] lg:justify-self-end">
-            These are illustrative workflow stories, not claims that every configuration is generally available. Each future industry page will separate the business problem, the signing moment, and the evidence-backed product capability.
+            These are illustrative workflow stories, not claims that every configuration is generally available. Each industry page separates the business problem, the signing moment, and the evidence-backed product capability.
           </p>
         </div>
         <IndustryExplorer />
@@ -92,7 +93,7 @@ export default function Home() {
               <h2 className="section-title mt-4 max-w-2xl text-white">Technology that stays behind the signing story.</h2>
             </div>
             <p className="m-0 max-w-2xl text-lg leading-8 text-white/62 lg:justify-self-end">
-              The marketing site will introduce product surfaces as their wording is approved. The goal is not to bury visitors in architecture; it is to show where each experience sits in the end-to-end journey.
+              The marketing site introduces product surfaces as their wording is approved. The goal is not to bury visitors in architecture; it is to show where each experience sits in the end-to-end journey.
             </p>
           </div>
 
@@ -153,10 +154,10 @@ export default function Home() {
               Show us the document-signing moment in your workflow.
             </h2>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-[var(--signy-muted)]">
-              The final request-demo experience will ask for only the information needed to understand the organization, industry, and intended signing use case. Secure delivery and privacy requirements will be implemented before the form goes live.
+              The demo path asks for the organization, industry and workflow context needed to prepare a useful follow-up. Submission remains disabled in preview environments until the secure delivery destination is configured.
             </p>
-            <div className="mt-9 inline-flex rounded-full border border-[var(--signy-border)] bg-white px-6 py-3 text-sm font-medium text-[var(--signy-muted)] shadow-sm">
-              Demo request form · intentionally not live yet
+            <div className="mt-9 flex justify-center">
+              <Link href="/request-demo" className="button-dark button-large">Request a demo <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
         </div>

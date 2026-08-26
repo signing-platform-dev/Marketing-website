@@ -29,7 +29,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/#demo" className="button-dark hidden sm:inline-flex">
+          <Link href="/request-demo" className="button-dark hidden sm:inline-flex">
             Request a demo
             <span aria-hidden="true">↗</span>
           </Link>
@@ -53,7 +53,7 @@ export function SiteHeader() {
             {links.map((link) => (
               <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="border-b border-[var(--signy-border)] py-4 text-lg font-medium tracking-[-0.02em] last:border-b-0">{link.label}</Link>
             ))}
-            <Link href="/#demo" onClick={() => setOpen(false)} className="button-dark mt-4 sm:hidden">Request a demo <span aria-hidden="true">↗</span></Link>
+            <Link href="/request-demo" onClick={() => setOpen(false)} className="button-dark mt-4 sm:hidden">Request a demo <span aria-hidden="true">↗</span></Link>
           </nav>
         </div>
       ) : null}
