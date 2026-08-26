@@ -62,7 +62,14 @@ export function JourneyStory() {
       <div className="signy-shell journey-story-grid">
         <div className="journey-story-list">
           {steps.map((step, index) => (
-            <article key={step.number} className={index === activeIndex ? "journey-copy journey-copy-active" : "journey-copy"}>
+            <article
+              key={step.number}
+              className={index === activeIndex ? "journey-copy journey-copy-active" : "journey-copy"}
+              style={{
+                opacity: 1,
+                borderTopColor: index === activeIndex ? "var(--signy-accent)" : "var(--signy-border)",
+              }}
+            >
               <div className="flex items-center gap-3">
                 <span className="text-xs font-semibold tracking-[0.16em] text-[var(--signy-accent-strong)]">{step.number}</span>
                 <span className="h-px w-8 bg-[var(--signy-border-strong)]" aria-hidden="true" />

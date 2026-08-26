@@ -68,7 +68,26 @@ export async function POST(request: Request) {
     return noStoreJson({ ok: false, message: "Enquiry delivery is misconfigured." }, 500);
   }
 
-  const { website: _honeypot, ...record } = parsed.data;
+  const {
+    intent,
+    name,
+    workEmail,
+    organization,
+    industry,
+    organizationSize,
+    useCase,
+    consent,
+  } = parsed.data;
+  const record = {
+    intent,
+    name,
+    workEmail,
+    organization,
+    industry,
+    organizationSize,
+    useCase,
+    consent,
+  };
   const token = process.env.CONTACT_DELIVERY_TOKEN?.trim();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
