@@ -1,0 +1,22 @@
+[Unit]
+Description=Signy marketing website
+After=network.target
+
+[Service]
+Type=simple
+User=signy-marketing
+Group=signy-marketing
+WorkingDirectory=/opt/signy/marketing-website
+Environment=NODE_ENV=production
+EnvironmentFile=-/etc/signy/marketing.env
+ExecStart=/usr/bin/npm run start -- --hostname 127.0.0.1 --port 3010
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { withBasePath } from "../../lib/routing";
 
 async function expectNoHorizontalOverflow(page: import("@playwright/test").Page) {
   const overflow = await page.evaluate(() => ({
@@ -10,8 +11,17 @@ async function expectNoHorizontalOverflow(page: import("@playwright/test").Page)
   expect(overflow.document).toBeLessThanOrEqual(overflow.viewport + 1);
 }
 
+test("marketing app is isolated under its base path", async ({ page }) => {
+  const rootResponse = await page.goto("/");
+  expect(rootResponse?.status()).toBe(404);
+
+  const marketingResponse = await page.goto(withBasePath("/"));
+  expect(marketingResponse?.ok()).toBe(true);
+  await expect(page).toHaveTitle(/Signy/);
+});
+
 test("desktop header exposes the primary CTA without the mobile menu", async ({ page }) => {
-  await page.goto("/");
+  await page.goto(withBasePath("/"));
 
   await expect(page.getByTestId("desktop-demo-cta")).toBeVisible();
   await expect(page.getByTestId("mobile-menu-button")).toBeHidden();
@@ -20,7 +30,7 @@ test("desktop header exposes the primary CTA without the mobile menu", async ({ 
 
 test("mobile header collapses the CTA into an accessible menu", async ({ page }) => {
   await page.setViewportSize({ width: 430, height: 932 });
-  await page.goto("/");
+  await page.goto(withBasePath("/"));
 
   await expect(page.getByTestId("desktop-demo-cta")).toBeHidden();
   await expect(page.getByTestId("mobile-menu-button")).toBeVisible();
@@ -36,7 +46,7 @@ test("key marketing pages have no serious or critical automated accessibility vi
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   for (const path of ["/", "/how-it-works", "/trust", "/request-demo"]) {
-    await page.goto(path);
+    await page.goto(withBasePath(path));
 
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
@@ -46,6 +56,6 @@ test("key marketing pages have no serious or critical automated accessibility vi
       (violation) => violation.impact === "serious" || violation.impact === "critical",
     );
 
-    expect(blocking, `${path} has blocking accessibility violations`).toEqual([]);
+    expect(blocking, `${withBasePath(path)} has blocking accessibility violations`).toEqual([]);
   }
 });
