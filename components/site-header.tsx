@@ -15,16 +15,27 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[color:var(--signy-border)]/80 bg-[color:var(--signy-canvas)]/88 backdrop-blur-xl">
-      <div className="signy-shell flex min-h-20 items-center justify-between gap-4">
-        <Link href="/" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 text-xl font-semibold tracking-[-0.04em]" aria-label="Signy home">
+    <header className="site-header">
+      <div className="site-header-inner signy-shell flex items-center justify-between gap-4">
+        <Link
+          href="/"
+          onClick={() => setOpen(false)}
+          className="inline-flex items-center gap-3 text-[1.08rem] font-bold tracking-[-0.035em]"
+          aria-label="Signy home"
+        >
           <span className="signy-mark" aria-hidden="true"><span /></span>
           Signy
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-6 text-sm text-[var(--signy-muted)] lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-7 text-[0.84rem] font-medium text-[var(--signy-ink)] lg:flex">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="transition-colors hover:text-[var(--signy-ink)]">{link.label}</Link>
+            <Link
+              key={link.href}
+              href={link.href}
+              className="transition-colors hover:text-[var(--signy-plum-bright)]"
+            >
+              {link.label}
+            </Link>
           ))}
         </nav>
 
@@ -35,6 +46,7 @@ export function SiteHeader() {
               <span aria-hidden="true">↗</span>
             </Link>
           </div>
+
           <div className="lg:hidden">
             <button
               type="button"
@@ -53,13 +65,22 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <div id="mobile-navigation" data-testid="mobile-navigation" className="border-t border-[var(--signy-border)] bg-[var(--signy-canvas)] lg:hidden">
-          <nav aria-label="Mobile navigation" className="signy-shell flex flex-col py-4">
+        <div id="mobile-navigation" data-testid="mobile-navigation" className="site-mobile-menu lg:hidden">
+          <nav aria-label="Mobile navigation" className="flex flex-col px-5 py-3">
             {links.map((link) => (
-              <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="border-b border-[var(--signy-border)] py-4 text-lg font-medium tracking-[-0.02em] last:border-b-0">{link.label}</Link>
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="border-b border-[var(--signy-border)] py-3.5 text-base font-semibold tracking-[-0.02em] last:border-b-0"
+              >
+                {link.label}
+              </Link>
             ))}
             <div className="sm:hidden" data-testid="mobile-demo-cta">
-              <Link href="/request-demo" onClick={() => setOpen(false)} className="button-dark mt-4">Request a demo <span aria-hidden="true">↗</span></Link>
+              <Link href="/request-demo" onClick={() => setOpen(false)} className="button-dark mt-3 w-full">
+                Request a demo <span aria-hidden="true">↗</span>
+              </Link>
             </div>
           </nav>
         </div>
