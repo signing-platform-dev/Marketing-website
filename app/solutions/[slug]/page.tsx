@@ -1,6 +1,7 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getIndustry, industries } from "@/content/industries";
+import { getIndustryVisual } from "@/content/visuals";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,6 +37,8 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
     notFound();
   }
 
+  const visual = getIndustryVisual(industry.slug);
+
   return (
     <main id="top">
       <SiteHeader />
@@ -50,11 +53,12 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
           <div>
             <div className="page-hero-media mb-7 min-h-[16rem]">
               <Image
-                src="/images/signy-industries.webp"
-                alt=""
+                src={visual.src}
+                alt={visual.alt}
                 fill
                 priority
                 sizes="(min-width: 1024px) 55vw, 100vw"
+                style={{ objectPosition: visual.objectPosition ?? "center" }}
               />
             </div>
             <p className="m-0 max-w-2xl text-2xl font-medium leading-9 tracking-[-0.025em]">{industry.problem}</p>
