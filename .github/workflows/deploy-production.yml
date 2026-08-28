@@ -1,0 +1,120 @@
+name: Deploy Marketing Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: "Type DEPLOY to publish the current main commit to the shared EC2 host"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency:
+  group: marketing-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy and smoke-test marketing site
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Require main and explicit confirmation
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Production deployment must be run from main."
+            exit 1
+          fi
+          if [[ "${{ inputs.confirm_production }}" != "DEPLOY" ]]; then
+            echo "Production deployment cancelled: confirmation must be exactly DEPLOY."
+            exit 1
+          fi
+
+      - name: Require successful CI for this exact commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          successful_runs="$(gh run list \
+            --repo "$GITHUB_REPOSITORY" \
+            --workflow ci.yml \
+            --commit "$GITHUB_SHA" \
+            --status success \
+            --limit 1 \
+            --json databaseId \
+            --jq 'length')"
+
+          if [[ "$successful_runs" != "1" ]]; then
+            echo "No successful CI workflow exists for $GITHUB_SHA."
+            exit 1
+          fi
+
+      - name: Checkout accepted main commit
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Temporarily allow this runner to SSH
+        id: allow-ssh
+        shell: bash
+        run: |
+          RUNNER_IP="$(curl --fail --silent --show-error https://checkip.amazonaws.com | tr -d '\n')"
+          test -n "$RUNNER_IP"
+          RUNNER_CIDR="${RUNNER_IP}/32"
+          echo "cidr=$RUNNER_CIDR" >> "$GITHUB_OUTPUT"
+          aws ec2 authorize-security-group-ingress \
+            --group-id "${{ vars.PRODUCTION_SECURITY_GROUP_ID }}" \
+            --protocol tcp \
+            --port 22 \
+            --cidr "$RUNNER_CIDR"
+
+      - name: Deploy exact main commit on EC2
+        uses: appleboy/ssh-action@v1.2.2
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        with:
+          host: ${{ secrets.PRODUCTION_EC2_HOST }}
+          username: ${{ vars.PRODUCTION_EC2_USER }}
+          key: ${{ secrets.PRODUCTION_EC2_SSH_KEY }}
+          envs: EXPECTED_SHA
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd /opt/signy/marketing-website
+
+            command -v node >/dev/null || { echo "Node.js is not installed on the EC2 host."; exit 1; }
+            command -v npm >/dev/null || { echo "npm is not installed on the EC2 host."; exit 1; }
+            test -r /etc/signy/marketing.env || { echo "/etc/signy/marketing.env is missing or unreadable."; exit 1; }
+            test -x ./scripts/ec2-deploy.sh || chmod +x ./scripts/ec2-deploy.sh
+
+            EXPECTED_SHA="$EXPECTED_SHA" ./scripts/ec2-deploy.sh
+
+      - name: Public route smoke checks
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/marketing >/dev/null
+          curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/marketing/how-it-works >/dev/null
+          curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/marketing/request-demo >/dev/null
+          curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/mock-erp/ >/dev/null
+          curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/platform-admin/ >/dev/null
+
+      - name: Remove temporary SSH rule
+        if: ${{ always() && steps.allow-ssh.outputs.cidr != '' }}
+        shell: bash
+        run: |
+          aws ec2 revoke-security-group-ingress \
+            --group-id "${{ vars.PRODUCTION_SECURITY_GROUP_ID }}" \
+            --protocol tcp \
+            --port 22 \
+            --cidr "${{ steps.allow-ssh.outputs.cidr }}"
