@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WorkflowPreview } from "@/components/workflow-preview";
 import { getPublishableClaims } from "@/content/claims/public-claims";
+import { withBasePath } from "@/lib/routing";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -143,7 +144,7 @@ export default function Home() {
             <div className="trust-panel-aside">
               <div className="trust-visual">
                 <Image
-                  src="/images/signy-trust.webp"
+                  src={withBasePath("/images/signy-trust.webp")}
                   alt="A signed document protected by clear controls and connected handoffs"
                   fill
                   sizes="(min-width: 1024px) 34vw, 100vw"
