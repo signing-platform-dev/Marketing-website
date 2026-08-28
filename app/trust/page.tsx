@@ -1,6 +1,7 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getPublishableClaims } from "@/content/claims/public-claims";
+import { withBasePath } from "@/lib/routing";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -53,7 +54,7 @@ export default function TrustPage() {
           </div>
           <div className="page-hero-media">
             <Image
-              src="/images/signy-trust.webp"
+              src={withBasePath("/images/signy-trust.webp")}
               alt="A signed document protected by clear controls and connected handoffs"
               fill
               priority
