@@ -41,7 +41,10 @@ export const useCaseVisuals: Record<string, MarketingVisual> = {
   "consent-acknowledgements": industryVisuals.healthcare,
   "agreements-approvals": industryVisuals["professional-services"],
   "branch-counter-signing": industryVisuals.government,
-  "service-confirmation": genericWorkflowVisual,
+  "service-confirmation": {
+    src: "/images/signy-service-confirmation.webp",
+    alt: "A customer signing digitally while receiving a delivery at the door",
+  },
 };
 
 export const homeHeroSlides: Array<MarketingVisual & { label: string }> = [
