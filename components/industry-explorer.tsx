@@ -1,6 +1,7 @@
 "use client";
 
 import { industries } from "@/content/industries";
+import { getIndustryVisual } from "@/content/visuals";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { useState } from "react";
 export function IndustryExplorer() {
   const [activeSlug, setActiveSlug] = useState(industries[0].slug);
   const active = industries.find((industry) => industry.slug === activeSlug) ?? industries[0];
+  const visual = getIndustryVisual(active.slug);
   const reduceMotion = useReducedMotion();
 
   return (
@@ -49,11 +51,12 @@ export function IndustryExplorer() {
           >
             <div className="industry-panel-media">
               <Image
-                src="/images/signy-industries.webp"
-                alt="Professionals working together around a digital signing experience"
+                src={visual.src}
+                alt={visual.alt}
                 fill
                 sizes="(min-width: 1024px) 65vw, 100vw"
                 priority={false}
+                style={{ objectPosition: visual.objectPosition ?? "center" }}
               />
             </div>
             <div className="industry-panel-body">
