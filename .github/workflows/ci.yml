@@ -16,6 +16,34 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify marketing image binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          images=(
+            signy-banking.webp
+            signy-healthcare.webp
+            signy-professional-services.webp
+            signy-signing-desk.webp
+            signy-service-confirmation.webp
+          )
+
+          for image in "${images[@]}"; do
+            path="public/images/$image"
+            test -f "$path" || { echo "Missing marketing asset: $path"; exit 1; }
+
+            bytes="$(wc -c < "$path" | tr -d ' ')"
+            if (( bytes < 30000 )); then
+              echo "Marketing asset is unexpectedly small/corrupt: $path ($bytes bytes)"
+              exit 1
+            fi
+
+            if grep -a -q 'trimmedbyassistant' "$path"; then
+              echo "Marketing asset contains a truncation marker: $path"
+              exit 1
+            fi
+          done
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
