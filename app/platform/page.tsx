@@ -34,8 +34,8 @@ export default function PlatformPage() {
           </div>
           <div className="page-hero-media page-hero-media-dark">
             <Image
-              src="/images/signy-workflow.webp"
-              alt="A connected document-signing platform journey"
+              src="/images/signy-signing-desk.webp"
+              alt="A customer completing a digital signature while a service workflow confirms completion"
               fill
               priority
               sizes="(min-width: 1024px) 52vw, 100vw"
