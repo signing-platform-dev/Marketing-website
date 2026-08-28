@@ -2,6 +2,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getIndustry, industries } from "@/content/industries";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -44,9 +45,18 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
           <div>
             <Link href="/solutions" className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--signy-accent-strong)]">← All industries</Link>
             <div className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--signy-muted)]">{industry.eyebrow}</div>
-            <h1 className="mt-4 text-[clamp(3.4rem,7vw,6rem)] font-semibold leading-[0.91] tracking-[-0.065em]">{industry.label}</h1>
+            <h1 className="page-title mt-4">{industry.label}</h1>
           </div>
           <div>
+            <div className="page-hero-media mb-7 min-h-[16rem]">
+              <Image
+                src="/images/signy-industries.webp"
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1024px) 55vw, 100vw"
+              />
+            </div>
             <p className="m-0 max-w-2xl text-2xl font-medium leading-9 tracking-[-0.025em]">{industry.problem}</p>
             <p className="mt-6 max-w-2xl text-base leading-7 text-[var(--signy-muted)]">{industry.narrative}</p>
           </div>
@@ -59,19 +69,20 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
             <p className="section-kicker">Illustrative journey</p>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {industry.flow.map((step, index) => (
-                <article key={step} className="rounded-[1.4rem] border border-[var(--signy-border)] bg-white p-6">
-                  <div className="text-xs font-semibold tracking-[0.15em] text-[var(--signy-accent-strong)]">0{index + 1}</div>
-                  <h2 className="mt-10 text-2xl font-semibold tracking-[-0.035em]">{step}</h2>
+                <article key={step} className="slack-card role-card">
+                  <span className="role-card-number">0{index + 1}</span>
+                  <h2 className="mt-8 text-xl font-semibold tracking-[-0.035em]">{step}</h2>
+                  <span className="slack-card-arrow" aria-hidden="true">↗</span>
                 </article>
               ))}
             </div>
           </div>
 
-          <aside className="rounded-[1.8rem] border border-[var(--signy-border)] bg-[var(--signy-paper)] p-7 sm:p-9">
+          <aside className="bg-[var(--signy-paper)] p-7 shadow-[var(--signy-shadow-card)] sm:p-9">
             <p className="section-kicker">Where this story may appear</p>
             <div className="mt-7 space-y-3">
               {industry.examples.map((example) => (
-                <div key={example} className="flex items-center gap-3 rounded-xl border border-[var(--signy-border)] bg-white/75 px-4 py-3 text-sm font-medium">
+                <div key={example} className="flex items-center gap-3 bg-white px-4 py-3 text-sm font-medium shadow-[0_3px_12px_rgba(29,28,29,0.1)]">
                   <span className="h-2 w-2 rounded-full bg-[var(--signy-accent)]" aria-hidden="true" />
                   {example}
                 </div>
@@ -89,7 +100,7 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
         <div className="signy-shell grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <p className="section-kicker">Important boundary</p>
-            <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
+            <h2 className="section-title mt-4 max-w-3xl">
               This page explains a workflow fit. It does not expand the platform’s verified public claims.
             </h2>
             <p className="mt-5 max-w-3xl text-base leading-7 text-[var(--signy-muted)]">

@@ -2,6 +2,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getPublishableClaims } from "@/content/claims/public-claims";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -40,16 +41,25 @@ export default function TrustPage() {
     <main id="top">
       <SiteHeader />
       <section className="hero-section border-b border-[var(--signy-border)] py-20 sm:py-28">
-        <div className="signy-shell grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
+        <div className="signy-shell page-hero-grid">
           <div>
             <span className="eyebrow-pill">Trust</span>
-            <h1 className="mt-7 max-w-5xl text-[clamp(3.7rem,8vw,7rem)] font-semibold leading-[0.89] tracking-[-0.07em]">
-              Confidence starts with saying exactly what the product can do.
+            <h1 className="page-title mt-7 max-w-5xl">
+              Confidence starts with clear, supportable product claims.
             </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-[var(--signy-muted)] sm:text-lg sm:leading-8">
+              We separate current capability from roadmap, make product boundaries visible and validate fit for the environment where signing will operate.
+            </p>
           </div>
-          <p className="m-0 max-w-xl text-lg leading-8 text-[var(--signy-muted)]">
-            Signy is built for workflows where clarity matters. We keep current capability separate from roadmap, make product boundaries visible and validate fit for the environment in which the signing step will actually operate.
-          </p>
+          <div className="page-hero-media">
+            <Image
+              src="/images/signy-trust.webp"
+              alt="A signed document protected by clear controls and connected handoffs"
+              fill
+              priority
+              sizes="(min-width: 1024px) 52vw, 100vw"
+            />
+          </div>
         </div>
       </section>
 
@@ -57,16 +67,15 @@ export default function TrustPage() {
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <p className="section-kicker">Our approach</p>
-            <h2 className="mt-5 text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">Three principles behind a trustworthy product conversation.</h2>
+            <h2 className="section-title mt-5">Three principles behind a trustworthy product conversation.</h2>
           </div>
-          <div className="grid gap-3">
+          <div className="grid gap-5 sm:grid-cols-2">
             {trustPrinciples.map((principle) => (
-              <article key={principle.number} className="grid gap-4 rounded-[1.3rem] border border-[var(--signy-border)] bg-white p-6 sm:grid-cols-[auto_1fr] sm:items-start">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--signy-canvas)] text-xs font-semibold text-[var(--signy-accent-strong)]">{principle.number}</span>
-                <div>
-                  <h3 className="m-0 text-xl font-semibold tracking-[-0.03em]">{principle.title}</h3>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--signy-muted)]">{principle.description}</p>
-                </div>
+              <article key={principle.number} className="slack-card role-card">
+                <span className="role-card-number">{principle.number}</span>
+                <h3 className="mt-8 text-xl font-semibold tracking-[-0.03em]">{principle.title}</h3>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--signy-muted)]">{principle.description}</p>
+                <span className="slack-card-arrow" aria-hidden="true">↗</span>
               </article>
             ))}
           </div>
@@ -77,7 +86,7 @@ export default function TrustPage() {
         <div className="signy-shell grid gap-10 lg:grid-cols-[0.75fr_1.25fr]">
           <div>
             <p className="section-kicker">What we can say today</p>
-            <h2 className="mt-5 text-4xl font-semibold tracking-[-0.05em]">Keep the public promise as specific as the product.</h2>
+            <h2 className="section-title mt-5">Keep the public promise as specific as the product.</h2>
             <p className="mt-5 text-sm leading-6 text-[var(--signy-muted)]">
               Verified product wording is kept deliberately narrow. Broader device, availability, certification or performance statements are added only when their scope can be supported.
             </p>
@@ -99,12 +108,15 @@ export default function TrustPage() {
       </section>
 
       <section className="signy-shell py-20 sm:py-28">
-        <div className="rounded-[2rem] bg-[var(--signy-ink)] p-8 text-white sm:p-12">
+        <div className="rounded-[var(--signy-radius-lg)] bg-[var(--signy-plum)] p-8 text-white sm:p-12">
           <p className="section-kicker section-kicker-dark">Questions worth asking</p>
-          <h2 className="mt-5 max-w-3xl text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">A serious deployment deserves precise answers.</h2>
+          <h2 className="section-title mt-5 max-w-3xl text-white">A serious deployment deserves precise answers.</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {questions.map((question) => (
-              <div key={question} className="rounded-[1.3rem] border border-white/10 bg-white/5 p-6 text-sm leading-6 text-white/72">{question}</div>
+              <div key={question} className="slack-card question-card">
+                {question}
+                <span className="slack-card-arrow" aria-hidden="true">↗</span>
+              </div>
             ))}
           </div>
         </div>
@@ -112,7 +124,7 @@ export default function TrustPage() {
 
       <section className="border-t border-[var(--signy-border)] bg-white py-20 text-center sm:py-24">
         <div className="signy-shell">
-          <h2 className="mx-auto max-w-3xl text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">Bring us the workflow. We’ll make the product boundary clear.</h2>
+          <h2 className="large-section-title mx-auto max-w-3xl">Bring us the workflow. We’ll make the product boundary clear.</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/request-demo" className="button-dark button-large">Request a demo <span aria-hidden="true">↗</span></Link>
             <Link href="/how-it-works" className="button-light button-large">See how Signy works <span aria-hidden="true">↗</span></Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import Image from "next/image";
 import { useRef, useState } from "react";
 
 const steps = [
@@ -75,7 +76,7 @@ export function JourneyStory() {
                 <span className="h-px w-8 bg-[var(--signy-border-strong)]" aria-hidden="true" />
                 <span className="text-xs font-semibold uppercase tracking-[0.13em] text-[var(--signy-muted)]">{step.eyebrow}</span>
               </div>
-              <h2 className="mt-5 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">{step.title}</h2>
+              <h2 className="journey-step-title">{step.title}</h2>
               <p className="mt-4 max-w-xl text-base leading-7 text-[var(--signy-muted)] sm:text-lg sm:leading-8">{step.copy}</p>
             </article>
           ))}
@@ -88,7 +89,13 @@ export function JourneyStory() {
               <span>Signing journey</span>
               <span>{active.number} / 05</span>
             </div>
-            <div className="relative flex min-h-[25rem] items-center justify-center p-6 sm:p-10">
+            <div className="journey-stage-media">
+              <Image
+                src="/images/signy-workflow.webp"
+                alt="A colorful signing workflow moving from document preparation to completion"
+                fill
+                sizes="(min-width: 1024px) 52vw, 100vw"
+              />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={active.number}
@@ -96,22 +103,19 @@ export function JourneyStory() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={reduceMotion ? undefined : { opacity: 0, y: -12, scale: 0.99 }}
                   transition={{ duration: 0.32, ease: "easeOut" }}
-                  className="w-full max-w-md"
+                  className="journey-stage-card"
                 >
-                  <div className="rounded-[1.6rem] border border-[var(--signy-border)] bg-white p-6 shadow-[0_24px_70px_rgba(16,26,25,0.10)] sm:p-8">
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--signy-ink)] text-xs font-semibold text-white">{active.number}</span>
-                      <span className="rounded-full bg-[var(--signy-accent-soft)] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--signy-accent-strong)]">Illustrative</span>
-                    </div>
-                    <div className="mt-16 text-xs font-semibold uppercase tracking-[0.15em] text-[var(--signy-muted)]">{active.visual}</div>
-                    <div className="mt-3 text-3xl font-semibold tracking-[-0.04em]">{active.title}</div>
-                    <div className="mt-8 h-2 overflow-hidden rounded-full bg-[var(--signy-paper)]">
-                      <motion.div
-                        className="h-full rounded-full bg-[var(--signy-accent)]"
-                        animate={{ width: `${((activeIndex + 1) / steps.length) * 100}%` }}
-                        transition={{ duration: reduceMotion ? 0 : 0.35 }}
-                      />
-                    </div>
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="flex h-10 w-10 items-center justify-center bg-[var(--signy-plum)] text-xs font-semibold text-white">{active.number}</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--signy-muted)]">{active.visual}</span>
+                  </div>
+                  <div className="mt-3 text-xl font-semibold tracking-[-0.03em]">{active.title}</div>
+                  <div className="mt-4 h-1.5 overflow-hidden bg-[var(--signy-paper)]">
+                    <motion.div
+                      className="h-full bg-[var(--signy-accent)]"
+                      animate={{ width: `${((activeIndex + 1) / steps.length) * 100}%` }}
+                      transition={{ duration: reduceMotion ? 0 : 0.35 }}
+                    />
                   </div>
                 </motion.div>
               </AnimatePresence>

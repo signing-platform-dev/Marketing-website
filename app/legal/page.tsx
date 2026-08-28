@@ -21,14 +21,14 @@ export default function LegalPage() {
       <section className="border-b border-[var(--signy-border)] bg-white py-20 sm:py-28">
         <div className="signy-shell max-w-5xl">
           <p className="section-kicker">Legal · launch draft</p>
-          <h1 className="mt-5 text-[clamp(3.4rem,7vw,6.2rem)] font-semibold leading-[0.92] tracking-[-0.065em]">Keep the public story inside the evidence boundary.</h1>
+          <h1 className="page-title mt-5">Keep the public story inside the evidence boundary.</h1>
           <p className="mt-7 max-w-3xl text-lg leading-8 text-[var(--signy-muted)]">Draft dated 26 August 2026. This page records launch constraints; it is not a substitute for final legal terms or professional legal review.</p>
         </div>
       </section>
       <section className="signy-shell py-20 sm:py-28">
         <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
           {items.map(([title, body]) => (
-            <article key={title} className="rounded-[1.6rem] border border-[var(--signy-border)] bg-white p-7">
+            <article key={title} className="rounded-[var(--signy-radius-lg)] border border-[var(--signy-border)] bg-white p-7">
               <h2 className="m-0 text-2xl font-semibold tracking-[-0.035em]">{title}</h2>
               <p className="mt-4 text-sm leading-6 text-[var(--signy-muted)]">{body}</p>
             </article>

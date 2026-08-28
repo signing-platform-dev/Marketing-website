@@ -2,6 +2,7 @@
 
 import { industries } from "@/content/industries";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -46,29 +47,40 @@ export function IndustryExplorer() {
             transition={{ duration: 0.28 }}
             className="industry-panel"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--signy-accent-strong)]">{active.eyebrow}</p>
-            <h3 className="mt-4 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">{active.problem}</h3>
-
-            <div className="mt-8 grid gap-2 sm:grid-cols-4">
-              {active.flow.map((step, index) => (
-                <div key={step} className="industry-flow-step">
-                  <span className="text-[10px] font-semibold text-[var(--signy-accent-strong)]">0{index + 1}</span>
-                  <span className="mt-3 text-sm font-medium">{step}</span>
-                </div>
-              ))}
+            <div className="industry-panel-media">
+              <Image
+                src="/images/signy-industries.webp"
+                alt="Professionals working together around a digital signing experience"
+                fill
+                sizes="(min-width: 1024px) 65vw, 100vw"
+                priority={false}
+              />
             </div>
+            <div className="industry-panel-body">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--signy-accent-strong)]">{active.eyebrow}</p>
+              <h3 className="mt-4 text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">{active.problem}</h3>
 
-            <div className="mt-8 flex items-start gap-3 rounded-2xl border border-[var(--signy-border)] bg-[var(--signy-canvas)] p-5">
-              <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--signy-ink)] text-xs text-white">✓</span>
-              <div>
-                <div className="text-xs font-semibold uppercase tracking-[0.13em] text-[var(--signy-muted)]">Illustrative outcome</div>
-                <p className="mt-1.5 text-sm leading-6">{active.outcome}</p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {active.flow.map((step, index) => (
+                  <div key={step} className="industry-flow-step">
+                    <span className="text-[10px] font-semibold text-[var(--signy-accent-strong)]">0{index + 1}</span>
+                    <span className="mt-3 text-sm font-medium">{step}</span>
+                  </div>
+                ))}
               </div>
-            </div>
 
-            <Link href={`/solutions/${active.slug}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold">
-              Explore the {active.label} story <span aria-hidden="true">↗</span>
-            </Link>
+              <div className="mt-8 flex items-start gap-3 bg-[var(--signy-lavender)] p-5">
+                <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center bg-[var(--signy-plum)] text-xs text-white">✓</span>
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-[0.13em] text-[var(--signy-muted)]">Illustrative outcome</div>
+                  <p className="mt-1.5 text-sm leading-6">{active.outcome}</p>
+                </div>
+              </div>
+
+              <Link href={`/solutions/${active.slug}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[var(--signy-plum)]">
+                Explore the {active.label} story <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
           </motion.article>
         </AnimatePresence>
       </div>

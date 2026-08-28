@@ -76,7 +76,7 @@ export function LeadForm({ intent, enabled }: LeadFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-[2rem] border border-[var(--signy-border)] bg-white p-6 shadow-[var(--signy-shadow-soft)] sm:p-9">
+    <form onSubmit={handleSubmit} className="rounded-[var(--signy-radius-lg)] border border-[var(--signy-border-strong)] bg-white p-6 shadow-[var(--signy-shadow-soft)] sm:p-9">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="grid gap-2 text-sm font-medium">
           Name
@@ -122,7 +122,7 @@ export function LeadForm({ intent, enabled }: LeadFormProps) {
       </div>
 
       <label className="mt-6 flex items-start gap-3 text-sm leading-6 text-[var(--signy-muted)]">
-        <input name="consent" type="checkbox" required className="mt-1 h-4 w-4 accent-[var(--signy-ink)]" />
+        <input name="consent" type="checkbox" required className="mt-1 h-4 w-4 accent-[var(--signy-plum)]" />
         <span>I agree that Signy may use these details to respond to this enquiry. See the <a className="font-medium text-[var(--signy-ink)] underline underline-offset-4" href={withBasePath("/privacy")}>privacy information</a>.</span>
       </label>
 

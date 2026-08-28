@@ -18,7 +18,7 @@ export default function RequestDemoPage() {
         <div className="signy-shell grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
           <div>
             <p className="section-kicker">Request a demo</p>
-            <h1 className="mt-5 text-[clamp(3.4rem,7vw,6.2rem)] font-semibold leading-[0.92] tracking-[-0.065em]">Start with the signing moment you want to improve.</h1>
+            <h1 className="page-title mt-5">Start with the signing moment you want to improve.</h1>
           </div>
           <p className="m-0 max-w-2xl text-lg leading-8 text-[var(--signy-muted)]">
             We ask for only enough information to understand your organization, industry and intended signing workflow before a follow-up conversation.

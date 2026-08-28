@@ -39,14 +39,10 @@ const websiteJsonLd = {
   description: siteDescription,
 };
 
-const accessibleTheme = {
-  "--signy-accent-strong": "#8b5c08",
-} as React.CSSProperties;
-
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body style={accessibleTheme}>
+      <body>
         {children}
         <script
           type="application/ld+json"

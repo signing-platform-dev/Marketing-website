@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       <section className="border-b border-[var(--signy-border)] bg-white py-20 sm:py-28">
         <div className="signy-shell max-w-5xl">
           <p className="section-kicker">Privacy · launch draft</p>
-          <h1 className="mt-5 text-[clamp(3.4rem,7vw,6.2rem)] font-semibold leading-[0.92] tracking-[-0.065em]">Privacy information that matches what this website actually does.</h1>
+          <h1 className="page-title mt-5">Privacy information that matches what this website actually does.</h1>
           <p className="mt-7 max-w-3xl text-lg leading-8 text-[var(--signy-muted)]">Draft dated 26 August 2026. This is an engineering and launch-readiness draft, not a representation that legal review or jurisdiction-specific approval has been completed.</p>
         </div>
       </section>
