@@ -8,8 +8,10 @@ User=signy-marketing
 Group=signy-marketing
 WorkingDirectory=/opt/signy/marketing-website
 Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3010
 EnvironmentFile=-/etc/signy/marketing.env
-ExecStart=/usr/bin/npm run start -- --hostname 127.0.0.1 --port 3010
+ExecStart=/usr/bin/node server.js
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=30
