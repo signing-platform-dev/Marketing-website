@@ -1,6 +1,7 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getUseCase, useCases } from "@/content/use-cases";
+import { getUseCaseVisual } from "@/content/visuals";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,6 +30,8 @@ export default async function UseCasePage({ params }: UseCasePageProps) {
   const useCase = getUseCase(slug);
   if (!useCase) notFound();
 
+  const visual = getUseCaseVisual(useCase.slug);
+
   return (
     <main id="top">
       <SiteHeader />
@@ -42,11 +45,12 @@ export default async function UseCasePage({ params }: UseCasePageProps) {
           <div>
             <div className="page-hero-media mb-7 min-h-[16rem]">
               <Image
-                src="/images/signy-workflow.webp"
-                alt=""
+                src={visual.src}
+                alt={visual.alt}
                 fill
                 priority
                 sizes="(min-width: 1024px) 58vw, 100vw"
+                style={{ objectPosition: visual.objectPosition ?? "center" }}
               />
             </div>
             <p className="m-0 max-w-2xl text-2xl font-medium leading-9 tracking-[-0.025em]">{useCase.problem}</p>
