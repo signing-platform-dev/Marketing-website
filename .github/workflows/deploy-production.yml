@@ -118,17 +118,38 @@ jobs:
             test -f "$ARCHIVE" || { echo "Release archive was not uploaded."; exit 1; }
 
             sudo mkdir -p "$RELEASE_ROOT"
+
+            # Remove incomplete marketing releases left by earlier failed deployments.
+            sudo find "$RELEASE_ROOT" -mindepth 1 -maxdepth 1 -type d \
+              -name 'marketing-*' ! -name 'marketing-previous' -exec rm -rf {} +
+            rm -rf "$HOME/.npm/_cacache" || true
+            sudo apt-get clean || true
+            sudo journalctl --vacuum-time=7d >/dev/null 2>&1 || true
+
+            echo "Disk space before marketing build:"
+            df -h /
+
             sudo rm -rf "$RELEASE"
             sudo mkdir -p "$RELEASE"
             sudo chown "$USER":"$USER" "$RELEASE"
             tar -xzf "$ARCHIVE" -C "$RELEASE"
+            rm -f "$ARCHIVE"
+
+            cleanup_failed_release() {
+              code=$?
+              if [[ $code -ne 0 && -d "$RELEASE" ]]; then
+                sudo rm -rf "$RELEASE"
+              fi
+              exit $code
+            }
+            trap cleanup_failed_release EXIT
 
             cd "$RELEASE"
             set -a
             source /etc/signy/marketing.env
             set +a
 
-            npm ci
+            npm ci --no-audit --no-fund
             npm run lint
             npm run typecheck
             npm test
@@ -166,7 +187,7 @@ jobs:
 
             sudo systemctl --no-pager --full status signy-marketing
             sudo rm -rf "$BACKUP"
-            rm -f "$ARCHIVE"
+            trap - EXIT
             echo "EC2 marketing deployment passed for $EXPECTED_SHA"
 
       - name: Public route smoke checks
