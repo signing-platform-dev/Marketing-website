@@ -61,8 +61,8 @@ jobs:
       - name: Package accepted commit
         shell: bash
         run: |
-          tar --exclude='.git' --exclude='marketing-release.tgz' \
-            -czf marketing-release.tgz .
+          git archive --format=tar.gz --output=marketing-release.tgz HEAD
+          test -s marketing-release.tgz
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
