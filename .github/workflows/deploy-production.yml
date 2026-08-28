@@ -58,6 +58,12 @@ jobs:
       - name: Checkout accepted main commit
         uses: actions/checkout@v4
 
+      - name: Package accepted commit
+        shell: bash
+        run: |
+          tar --exclude='.git' --exclude='marketing-release.tgz' \
+            -czf marketing-release.tgz .
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -78,6 +84,16 @@ jobs:
             --port 22 \
             --cidr "$RUNNER_CIDR"
 
+      - name: Upload exact release archive
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.PRODUCTION_EC2_HOST }}
+          username: ${{ vars.PRODUCTION_EC2_USER }}
+          key: ${{ secrets.PRODUCTION_EC2_SSH_KEY }}
+          source: marketing-release.tgz
+          target: /tmp
+          overwrite: true
+
       - name: Deploy exact main commit on EC2
         uses: appleboy/ssh-action@v1.2.2
         env:
@@ -87,17 +103,71 @@ jobs:
           username: ${{ vars.PRODUCTION_EC2_USER }}
           key: ${{ secrets.PRODUCTION_EC2_SSH_KEY }}
           envs: EXPECTED_SHA
-          script_stop: true
           script: |
             set -euo pipefail
-            cd /opt/signy/marketing-website
+
+            APP=/opt/signy/marketing-website
+            RELEASE_ROOT=/opt/signy/releases
+            RELEASE="$RELEASE_ROOT/marketing-$EXPECTED_SHA"
+            BACKUP="$RELEASE_ROOT/marketing-previous"
+            ARCHIVE=/tmp/marketing-release.tgz
 
             command -v node >/dev/null || { echo "Node.js is not installed on the EC2 host."; exit 1; }
             command -v npm >/dev/null || { echo "npm is not installed on the EC2 host."; exit 1; }
             test -r /etc/signy/marketing.env || { echo "/etc/signy/marketing.env is missing or unreadable."; exit 1; }
-            test -x ./scripts/ec2-deploy.sh || chmod +x ./scripts/ec2-deploy.sh
+            test -f "$ARCHIVE" || { echo "Release archive was not uploaded."; exit 1; }
 
-            EXPECTED_SHA="$EXPECTED_SHA" ./scripts/ec2-deploy.sh
+            sudo mkdir -p "$RELEASE_ROOT"
+            sudo rm -rf "$RELEASE"
+            sudo mkdir -p "$RELEASE"
+            sudo chown "$USER":"$USER" "$RELEASE"
+            tar -xzf "$ARCHIVE" -C "$RELEASE"
+
+            cd "$RELEASE"
+            set -a
+            source /etc/signy/marketing.env
+            set +a
+
+            npm ci
+            npm run lint
+            npm run typecheck
+            npm test
+            npm run build
+
+            sudo chown -R signy-marketing:signy-marketing "$RELEASE"
+
+            rollback() {
+              echo "Deployment failed after cutover; rolling back."
+              sudo systemctl stop signy-marketing || true
+              sudo rm -rf "$APP"
+              if [[ -d "$BACKUP" ]]; then
+                sudo mv "$BACKUP" "$APP"
+              fi
+              sudo systemctl start signy-marketing || true
+            }
+
+            sudo systemctl stop signy-marketing
+            sudo rm -rf "$BACKUP"
+            if [[ -d "$APP" ]]; then
+              sudo mv "$APP" "$BACKUP"
+            fi
+            sudo mv "$RELEASE" "$APP"
+
+            if ! sudo systemctl start signy-marketing; then
+              rollback
+              exit 1
+            fi
+
+            if ! curl --fail --silent --show-error --max-time 20 \
+              http://127.0.0.1:3010/marketing >/dev/null; then
+              rollback
+              exit 1
+            fi
+
+            sudo systemctl --no-pager --full status signy-marketing
+            sudo rm -rf "$BACKUP"
+            rm -f "$ARCHIVE"
+            echo "EC2 marketing deployment passed for $EXPECTED_SHA"
 
       - name: Public route smoke checks
         shell: bash
