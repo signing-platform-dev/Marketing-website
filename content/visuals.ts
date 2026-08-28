@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/routing";
+
 export type MarketingVisual = {
   src: string;
   alt: string;
@@ -5,33 +7,35 @@ export type MarketingVisual = {
   objectPosition?: string;
 };
 
+const imagePath = (name: string) => withBasePath(`/images/${name}`);
+
 const genericIndustryVisual: MarketingVisual = {
-  src: "/images/signy-industries.webp",
+  src: imagePath("signy-industries.webp"),
   alt: "Professionals working together around a digital signing experience",
 };
 
 const genericWorkflowVisual: MarketingVisual = {
-  src: "/images/signy-workflow.webp",
+  src: imagePath("signy-workflow.webp"),
   alt: "A connected document-signing workflow",
 };
 
 export const industryVisuals: Record<string, MarketingVisual> = {
   banking: {
-    src: "/images/signy-banking.webp",
+    src: imagePath("signy-banking.webp"),
     alt: "A customer completing a digital signature with a banking professional",
   },
   healthcare: {
-    src: "/images/signy-healthcare.webp",
+    src: imagePath("signy-healthcare.webp"),
     alt: "A patient signing a digital consent form with a nurse",
   },
   government: {
-    src: "/images/signy-signing-desk.webp",
+    src: imagePath("signy-signing-desk.webp"),
     alt: "An in-person digital signing interaction at a staffed service desk",
   },
   insurance: genericIndustryVisual,
   education: genericIndustryVisual,
   "professional-services": {
-    src: "/images/signy-professional-services.webp",
+    src: imagePath("signy-professional-services.webp"),
     alt: "A professional reviewing a digitally signed agreement with a client",
   },
 };
@@ -42,7 +46,7 @@ export const useCaseVisuals: Record<string, MarketingVisual> = {
   "agreements-approvals": industryVisuals["professional-services"],
   "branch-counter-signing": industryVisuals.government,
   "service-confirmation": {
-    src: "/images/signy-service-confirmation.webp",
+    src: imagePath("signy-service-confirmation.webp"),
     alt: "A customer signing digitally while receiving a delivery at the door",
   },
 };

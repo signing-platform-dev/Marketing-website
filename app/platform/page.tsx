@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { withBasePath } from "@/lib/routing";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -34,7 +35,7 @@ export default function PlatformPage() {
           </div>
           <div className="page-hero-media page-hero-media-dark">
             <Image
-              src="/images/signy-signing-desk.webp"
+              src={withBasePath("/images/signy-signing-desk.webp")}
               alt="A customer completing a digital signature while a service workflow confirms completion"
               fill
               priority
