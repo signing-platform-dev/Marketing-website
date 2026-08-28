@@ -58,11 +58,35 @@ jobs:
       - name: Checkout accepted main commit
         uses: actions/checkout@v4
 
-      - name: Package accepted commit
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build compact standalone release
         shell: bash
+        env:
+          NEXT_PUBLIC_SITE_URL: https://signplatform.duckdns.org
+          NEXT_PUBLIC_SITE_INDEXABLE: "true"
         run: |
-          git archive --format=tar.gz --output=marketing-release.tgz HEAD
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build
+
+          test -f .next/standalone/server.js
+          mkdir -p .next/standalone/.next
+          cp -a .next/static .next/standalone/.next/static
+          if [[ -d public ]]; then
+            cp -a public .next/standalone/public
+          fi
+          cp deploy/ec2/signy-marketing.service .next/standalone/signy-marketing.service
+          printf '%s\n' "$GITHUB_SHA" > .next/standalone/RELEASE_SHA
+
+          tar -C .next/standalone -czf marketing-release.tgz .
           test -s marketing-release.tgz
+          echo "Standalone release size:"
+          du -h marketing-release.tgz
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -84,7 +108,7 @@ jobs:
             --port 22 \
             --cidr "$RUNNER_CIDR"
 
-      - name: Upload exact release archive
+      - name: Upload compact standalone release
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.PRODUCTION_EC2_HOST }}
@@ -111,22 +135,21 @@ jobs:
             RELEASE="$RELEASE_ROOT/marketing-$EXPECTED_SHA"
             BACKUP="$RELEASE_ROOT/marketing-previous"
             ARCHIVE=/tmp/marketing-release.tgz
+            SERVICE_FILE=/etc/systemd/system/signy-marketing.service
+            SERVICE_BACKUP=/tmp/signy-marketing.service.previous
 
             command -v node >/dev/null || { echo "Node.js is not installed on the EC2 host."; exit 1; }
-            command -v npm >/dev/null || { echo "npm is not installed on the EC2 host."; exit 1; }
             test -r /etc/signy/marketing.env || { echo "/etc/signy/marketing.env is missing or unreadable."; exit 1; }
             test -f "$ARCHIVE" || { echo "Release archive was not uploaded."; exit 1; }
 
             sudo mkdir -p "$RELEASE_ROOT"
-
-            # Remove incomplete marketing releases left by earlier failed deployments.
             sudo find "$RELEASE_ROOT" -mindepth 1 -maxdepth 1 -type d \
               -name 'marketing-*' ! -name 'marketing-previous' -exec rm -rf {} +
             rm -rf "$HOME/.npm/_cacache" || true
             sudo apt-get clean || true
             sudo journalctl --vacuum-time=7d >/dev/null 2>&1 || true
 
-            echo "Disk space before marketing build:"
+            echo "Disk space before compact release deployment:"
             df -h /
 
             sudo rm -rf "$RELEASE"
@@ -135,27 +158,16 @@ jobs:
             tar -xzf "$ARCHIVE" -C "$RELEASE"
             rm -f "$ARCHIVE"
 
-            cleanup_failed_release() {
-              code=$?
-              if [[ $code -ne 0 && -d "$RELEASE" ]]; then
-                sudo rm -rf "$RELEASE"
-              fi
-              exit $code
-            }
-            trap cleanup_failed_release EXIT
-
-            cd "$RELEASE"
-            set -a
-            source /etc/signy/marketing.env
-            set +a
-
-            npm ci --no-audit --no-fund
-            npm run lint
-            npm run typecheck
-            npm test
-            npm run build
-
+            test -f "$RELEASE/server.js"
+            test -f "$RELEASE/signy-marketing.service"
+            test "$(cat "$RELEASE/RELEASE_SHA")" = "$EXPECTED_SHA"
             sudo chown -R signy-marketing:signy-marketing "$RELEASE"
+
+            if sudo test -f "$SERVICE_FILE"; then
+              sudo cp "$SERVICE_FILE" "$SERVICE_BACKUP"
+            else
+              sudo rm -f "$SERVICE_BACKUP"
+            fi
 
             rollback() {
               echo "Deployment failed after cutover; rolling back."
@@ -163,6 +175,10 @@ jobs:
               sudo rm -rf "$APP"
               if [[ -d "$BACKUP" ]]; then
                 sudo mv "$BACKUP" "$APP"
+              fi
+              if sudo test -f "$SERVICE_BACKUP"; then
+                sudo cp "$SERVICE_BACKUP" "$SERVICE_FILE"
+                sudo systemctl daemon-reload
               fi
               sudo systemctl start signy-marketing || true
             }
@@ -173,21 +189,34 @@ jobs:
               sudo mv "$APP" "$BACKUP"
             fi
             sudo mv "$RELEASE" "$APP"
+            sudo install -m 0644 "$APP/signy-marketing.service" "$SERVICE_FILE"
+            sudo systemctl daemon-reload
 
             if ! sudo systemctl start signy-marketing; then
               rollback
               exit 1
             fi
 
-            if ! curl --fail --silent --show-error --max-time 20 \
-              http://127.0.0.1:3010/marketing >/dev/null; then
+            healthy=false
+            for attempt in $(seq 1 20); do
+              if curl --fail --silent --show-error --max-time 5 \
+                http://127.0.0.1:3010/marketing >/dev/null; then
+                healthy=true
+                break
+              fi
+              sleep 1
+            done
+
+            if [[ "$healthy" != "true" ]]; then
               rollback
               exit 1
             fi
 
             sudo systemctl --no-pager --full status signy-marketing
             sudo rm -rf "$BACKUP"
-            trap - EXIT
+            sudo rm -f "$SERVICE_BACKUP"
+            echo "Disk space after compact release deployment:"
+            df -h /
             echo "EC2 marketing deployment passed for $EXPECTED_SHA"
 
       - name: Public route smoke checks
