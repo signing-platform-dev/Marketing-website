@@ -1,3 +1,4 @@
+import { HomeHeroCarousel } from "@/components/home-hero-carousel";
 import { IndustryExplorer } from "@/components/industry-explorer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -61,19 +62,7 @@ export default function Home() {
             </nav>
           </div>
 
-          <div className="home-hero-media">
-            <Image
-              src="/images/signy-workflow.webp"
-              alt="A colorful document-signing workflow from preparation to completion"
-              fill
-              priority
-              sizes="(min-width: 1024px) 54vw, 100vw"
-            />
-            <div className="home-hero-media-badge">
-              <span>One connected signing journey</span>
-              <span className="text-[var(--signy-success)]">● Complete</span>
-            </div>
-          </div>
+          <HomeHeroCarousel />
         </div>
       </section>
 
