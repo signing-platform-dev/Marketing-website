@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
+  images: {
+    // Marketing assets are already compressed WebP files. Serving them directly
+    // keeps image delivery simple and avoids routing them back through the
+    // runtime image optimizer behind the /marketing reverse-proxy base path.
+    unoptimized: true,
+  },
   async headers() {
     return [
       {
