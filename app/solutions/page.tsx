@@ -1,14 +1,9 @@
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { industries } from "@/content/industries";
+import { getIndustryVisual } from "@/content/visuals";
 import Image from "next/image";
 import Link from "next/link";
-
-const cardImages = [
-  "/images/signy-industries.webp",
-  "/images/signy-workflow.webp",
-  "/images/signy-trust.webp",
-];
 
 export default function SolutionsPage() {
   return (
@@ -28,25 +23,29 @@ export default function SolutionsPage() {
 
       <section className="signy-shell py-20 sm:py-28">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {industries.map((industry, index) => (
-            <Link key={industry.slug} href={`/solutions/${industry.slug}`} className="slack-card resource-card group">
-              <div className="resource-card-media">
-                <Image
-                  src={cardImages[index % cardImages.length]}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                />
-                <span className="resource-card-index">0{index + 1}</span>
-              </div>
-              <div className="resource-card-content">
-                <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--signy-muted)]">{industry.eyebrow}</div>
-                <h2 className="resource-card-title">{industry.label}</h2>
-                <p className="resource-card-copy">{industry.outcome}</p>
-                <span className="slack-card-arrow" aria-hidden="true">↗</span>
-              </div>
-            </Link>
-          ))}
+          {industries.map((industry, index) => {
+            const visual = getIndustryVisual(industry.slug);
+            return (
+              <Link key={industry.slug} href={`/solutions/${industry.slug}`} className="slack-card resource-card group">
+                <div className="resource-card-media">
+                  <Image
+                    src={visual.src}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    style={{ objectPosition: visual.objectPosition ?? "center" }}
+                  />
+                  <span className="resource-card-index">0{index + 1}</span>
+                </div>
+                <div className="resource-card-content">
+                  <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--signy-muted)]">{industry.eyebrow}</div>
+                  <h2 className="resource-card-title">{industry.label}</h2>
+                  <p className="resource-card-copy">{industry.outcome}</p>
+                  <span className="slack-card-arrow" aria-hidden="true">↗</span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
       <SiteFooter />
