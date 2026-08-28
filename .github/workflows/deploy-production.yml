@@ -3,8 +3,12 @@ name: Deploy Marketing Production
 on:
   workflow_dispatch:
     inputs:
+      release_sha:
+        description: "Full 40-character SHA already proven by Deploy Marketing RC"
+        required: true
+        type: string
       confirm_production:
-        description: "Type DEPLOY to publish the current main commit to the shared EC2 host"
+        description: "Type DEPLOY to promote the proven runtime to production"
         required: true
         type: string
 
@@ -19,50 +23,79 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy and smoke-test marketing site
+    name: Promote proven runtime and smoke-test production
     runs-on: ubuntu-latest
     environment: production
+    timeout-minutes: 20
+    env:
+      RELEASE_SHA: ${{ inputs.release_sha }}
+      RUNTIME_ARCHIVE: marketing-runtime-${{ inputs.release_sha }}.tgz
+      RUNTIME_CHECKSUM: marketing-runtime-${{ inputs.release_sha }}.sha256
 
     steps:
-      - name: Require main and explicit confirmation
+      - name: Require main workflow, explicit confirmation, and valid SHA
         shell: bash
         run: |
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
-            echo "Production deployment must be run from main."
+            echo "Production workflow must be run from main."
             exit 1
           fi
           if [[ "${{ inputs.confirm_production }}" != "DEPLOY" ]]; then
             echo "Production deployment cancelled: confirmation must be exactly DEPLOY."
             exit 1
           fi
+          if [[ ! "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "release_sha must be a full 40-character Git commit SHA."
+            exit 1
+          fi
 
-      - name: Require successful CI for this exact commit
+      - name: Checkout exact proven release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require release SHA to remain contained in main
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          git fetch origin main --no-tags
+          git merge-base --is-ancestor "$RELEASE_SHA" origin/main
+
+      - name: Locate successful RC proof for this exact SHA
+        id: rc
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          successful_runs="$(gh run list \
+          run_id="$(gh run list \
             --repo "$GITHUB_REPOSITORY" \
-            --workflow ci.yml \
-            --commit "$GITHUB_SHA" \
+            --workflow deploy-rc.yml \
+            --commit "$RELEASE_SHA" \
             --status success \
             --limit 1 \
             --json databaseId \
-            --jq 'length')"
-
-          if [[ "$successful_runs" != "1" ]]; then
-            echo "No successful CI workflow exists for $GITHUB_SHA."
+            --jq '.[0].databaseId // empty')"
+          if [[ -z "$run_id" ]]; then
+            echo "No successful Deploy Marketing RC workflow exists for $RELEASE_SHA."
+            echo "Production promotion requires the exact SHA to pass RC first."
             exit 1
           fi
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout accepted main commit
-        uses: actions/checkout@v4
-
-      - name: Package accepted commit
+      - name: Download the exact proven runtime artifact
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC_RUN_ID: ${{ steps.rc.outputs.run_id }}
         run: |
-          git archive --format=tar.gz --output=marketing-release.tgz HEAD
-          test -s marketing-release.tgz
+          gh run download "$RC_RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name "marketing-runtime-$RELEASE_SHA"
+          test -s "$RUNTIME_ARCHIVE"
+          test -s "$RUNTIME_CHECKSUM"
+          sha256sum -c "$RUNTIME_CHECKSUM"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -84,111 +117,111 @@ jobs:
             --port 22 \
             --cidr "$RUNNER_CIDR"
 
-      - name: Upload exact release archive
+      - name: Upload proven runtime artifact
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.PRODUCTION_EC2_HOST }}
           username: ${{ vars.PRODUCTION_EC2_USER }}
           key: ${{ secrets.PRODUCTION_EC2_SSH_KEY }}
-          source: marketing-release.tgz
+          source: ${{ env.RUNTIME_ARCHIVE }}
           target: /tmp
           overwrite: true
 
-      - name: Deploy exact main commit on EC2
+      - name: Promote exact RC artifact with rollback
         uses: appleboy/ssh-action@v1.2.2
         env:
-          EXPECTED_SHA: ${{ github.sha }}
+          RELEASE_SHA: ${{ env.RELEASE_SHA }}
+          RUNTIME_ARCHIVE: ${{ env.RUNTIME_ARCHIVE }}
         with:
           host: ${{ secrets.PRODUCTION_EC2_HOST }}
           username: ${{ vars.PRODUCTION_EC2_USER }}
           key: ${{ secrets.PRODUCTION_EC2_SSH_KEY }}
-          envs: EXPECTED_SHA
+          envs: RELEASE_SHA,RUNTIME_ARCHIVE
+          script_stop: true
           script: |
             set -euo pipefail
 
             APP=/opt/signy/marketing-website
             RELEASE_ROOT=/opt/signy/releases
-            RELEASE="$RELEASE_ROOT/marketing-$EXPECTED_SHA"
+            RELEASE="$RELEASE_ROOT/marketing-$RELEASE_SHA"
             BACKUP="$RELEASE_ROOT/marketing-previous"
-            ARCHIVE=/tmp/marketing-release.tgz
+            ARCHIVE="/tmp/$RUNTIME_ARCHIVE"
+            SERVICE_UNIT=/etc/systemd/system/signy-marketing.service
+            SERVICE_BACKUP=/tmp/signy-marketing.service.previous
 
             command -v node >/dev/null || { echo "Node.js is not installed on the EC2 host."; exit 1; }
-            command -v npm >/dev/null || { echo "npm is not installed on the EC2 host."; exit 1; }
             test -r /etc/signy/marketing.env || { echo "/etc/signy/marketing.env is missing or unreadable."; exit 1; }
-            test -f "$ARCHIVE" || { echo "Release archive was not uploaded."; exit 1; }
+            test -f "$ARCHIVE" || { echo "Proven runtime archive was not uploaded."; exit 1; }
 
             sudo mkdir -p "$RELEASE_ROOT"
-
-            # Remove incomplete marketing releases left by earlier failed deployments.
+            sudo rm -rf "$RELEASE"
             sudo find "$RELEASE_ROOT" -mindepth 1 -maxdepth 1 -type d \
               -name 'marketing-*' ! -name 'marketing-previous' -exec rm -rf {} +
-            rm -rf "$HOME/.npm/_cacache" || true
-            sudo apt-get clean || true
-            sudo journalctl --vacuum-time=7d >/dev/null 2>&1 || true
-
-            echo "Disk space before marketing build:"
-            df -h /
-
-            sudo rm -rf "$RELEASE"
             sudo mkdir -p "$RELEASE"
             sudo chown "$USER":"$USER" "$RELEASE"
             tar -xzf "$ARCHIVE" -C "$RELEASE"
-            rm -f "$ARCHIVE"
-
-            cleanup_failed_release() {
-              code=$?
-              if [[ $code -ne 0 && -d "$RELEASE" ]]; then
-                sudo rm -rf "$RELEASE"
-              fi
-              exit $code
-            }
-            trap cleanup_failed_release EXIT
-
-            cd "$RELEASE"
-            set -a
-            source /etc/signy/marketing.env
-            set +a
-
-            npm ci --no-audit --no-fund
-            npm run lint
-            npm run typecheck
-            npm test
-            npm run build
-
+            grep -Fx "release_sha=$RELEASE_SHA" "$RELEASE/release-manifest.txt"
+            test -s "$RELEASE/server.js"
+            test -s "$RELEASE/signy-marketing.service"
             sudo chown -R signy-marketing:signy-marketing "$RELEASE"
 
+            sudo rm -f "$SERVICE_BACKUP"
+            if sudo test -f "$SERVICE_UNIT"; then
+              sudo cp "$SERVICE_UNIT" "$SERVICE_BACKUP"
+            fi
+
             rollback() {
-              echo "Deployment failed after cutover; rolling back."
+              echo "Production smoke test failed; rolling back marketing site."
               sudo systemctl stop signy-marketing || true
               sudo rm -rf "$APP"
               if [[ -d "$BACKUP" ]]; then
                 sudo mv "$BACKUP" "$APP"
               fi
+              if sudo test -f "$SERVICE_BACKUP"; then
+                sudo cp "$SERVICE_BACKUP" "$SERVICE_UNIT"
+              fi
+              sudo systemctl daemon-reload || true
               sudo systemctl start signy-marketing || true
             }
 
-            sudo systemctl stop signy-marketing
+            sudo systemctl stop signy-marketing || true
             sudo rm -rf "$BACKUP"
             if [[ -d "$APP" ]]; then
               sudo mv "$APP" "$BACKUP"
             fi
             sudo mv "$RELEASE" "$APP"
+            sudo cp "$APP/signy-marketing.service" "$SERVICE_UNIT"
+            sudo systemctl daemon-reload
+            sudo systemctl enable signy-marketing >/dev/null
 
             if ! sudo systemctl start signy-marketing; then
               rollback
               exit 1
             fi
 
-            if ! curl --fail --silent --show-error --max-time 20 \
-              http://127.0.0.1:3010/marketing >/dev/null; then
+            ready=0
+            for _ in $(seq 1 30); do
+              if curl --fail --silent --show-error --max-time 5 http://127.0.0.1:3010/marketing >/dev/null; then
+                ready=1
+                break
+              fi
+              sleep 1
+            done
+            if [[ "$ready" != "1" ]]; then
+              sudo journalctl -u signy-marketing -n 80 --no-pager || true
               rollback
               exit 1
             fi
 
+            curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3010/marketing/how-it-works >/dev/null || { rollback; exit 1; }
+            curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3010/marketing/trust >/dev/null || { rollback; exit 1; }
+            curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3010/marketing/request-demo >/dev/null || { rollback; exit 1; }
+
             sudo systemctl --no-pager --full status signy-marketing
             sudo rm -rf "$BACKUP"
-            trap - EXIT
-            echo "EC2 marketing deployment passed for $EXPECTED_SHA"
+            sudo rm -f "$SERVICE_BACKUP"
+            rm -f "$ARCHIVE"
+            echo "Marketing production promotion passed for $RELEASE_SHA"
 
       - name: Public route smoke checks
         shell: bash
@@ -208,4 +241,4 @@ jobs:
             --group-id "${{ vars.PRODUCTION_SECURITY_GROUP_ID }}" \
             --protocol tcp \
             --port 22 \
-            --cidr "${{ steps.allow-ssh.outputs.cidr }}"
+            --cidr "${{ steps.allow-ssh.outputs.cidr }}" || true
