@@ -1,5 +1,6 @@
 "use client";
 
+import { withBasePath } from "@/lib/routing";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import Image from "next/image";
 import { useRef, useState } from "react";
@@ -91,7 +92,7 @@ export function JourneyStory() {
             </div>
             <div className="journey-stage-media">
               <Image
-                src="/images/signy-workflow.webp"
+                src={withBasePath("/images/signy-workflow.webp")}
                 alt="A colorful signing workflow moving from document preparation to completion"
                 fill
                 sizes="(min-width: 1024px) 52vw, 100vw"
