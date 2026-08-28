@@ -1,0 +1,183 @@
+name: Deploy Marketing RC
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_rc:
+        description: "Type PROVE to build and exercise the current main commit as the release candidate"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency:
+  group: marketing-rc
+  cancel-in-progress: false
+
+jobs:
+  prove-rc:
+    name: Build and prove immutable marketing runtime
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 25
+    env:
+      RELEASE_SHA: ${{ github.sha }}
+      RUNTIME_ARCHIVE: marketing-runtime-${{ github.sha }}.tgz
+      RUNTIME_CHECKSUM: marketing-runtime-${{ github.sha }}.sha256
+
+    steps:
+      - name: Require current main and explicit RC confirmation
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "RC workflow must be run from main."
+            exit 1
+          fi
+          if [[ "${{ inputs.confirm_rc }}" != "PROVE" ]]; then
+            echo "RC run cancelled: confirmation must be exactly PROVE."
+            exit 1
+          fi
+
+      - name: Require successful CI for this exact commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          successful_runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$RELEASE_SHA" --status success --limit 1 --json databaseId --jq 'length')"
+          if [[ "$successful_runs" != "1" ]]; then
+            echo "No successful CI workflow exists for $RELEASE_SHA."
+            exit 1
+          fi
+
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify candidate is current main
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          git fetch origin main --no-tags
+          test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build compact standalone runtime
+        shell: bash
+        env:
+          NEXT_PUBLIC_SITE_URL: https://signplatform.duckdns.org
+          NEXT_PUBLIC_SITE_INDEXABLE: "true"
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build
+          test -f .next/standalone/server.js
+          mkdir -p .next/standalone/.next
+          cp -a .next/static .next/standalone/.next/static
+          if [[ -d public ]]; then cp -a public .next/standalone/public; fi
+          cp deploy/ec2/signy-marketing.service .next/standalone/signy-marketing.service
+          printf '%s\n' "$RELEASE_SHA" > .next/standalone/RELEASE_SHA
+          tar -C .next/standalone -czf "$RUNTIME_ARCHIVE" .
+          sha256sum "$RUNTIME_ARCHIVE" > "$RUNTIME_CHECKSUM"
+          test -s "$RUNTIME_ARCHIVE"
+          test -s "$RUNTIME_CHECKSUM"
+
+      - name: Preserve exact RC runtime artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketing-runtime-${{ github.sha }}
+          path: |
+            ${{ env.RUNTIME_ARCHIVE }}
+            ${{ env.RUNTIME_CHECKSUM }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Temporarily allow this runner to SSH
+        id: allow-ssh
+        shell: bash
+        run: |
+          RUNNER_IP="$(curl --fail --silent --show-error https://checkip.amazonaws.com | tr -d '\n')"
+          RUNNER_CIDR="${RUNNER_IP}/32"
+          echo "cidr=$RUNNER_CIDR" >> "$GITHUB_OUTPUT"
+          aws ec2 authorize-security-group-ingress --group-id "${{ vars.PRODUCTION_SECURITY_GROUP_ID }}" --protocol tcp --port 22 --cidr "$RUNNER_CIDR"
+
+      - name: Upload exact RC runtime
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.PRODUCTION_EC2_HOST }}
+          username: ${{ vars.PRODUCTION_EC2_USER }}
+          key: ${{ secrets.PRODUCTION_EC2_SSH_KEY }}
+          source: ${{ env.RUNTIME_ARCHIVE }}
+          target: /tmp
+          overwrite: true
+
+      - name: Exercise RC in isolated local-only process
+        uses: appleboy/ssh-action@v1.2.2
+        env:
+          RELEASE_SHA: ${{ env.RELEASE_SHA }}
+          RUNTIME_ARCHIVE: ${{ env.RUNTIME_ARCHIVE }}
+        with:
+          host: ${{ secrets.PRODUCTION_EC2_HOST }}
+          username: ${{ vars.PRODUCTION_EC2_USER }}
+          key: ${{ secrets.PRODUCTION_EC2_SSH_KEY }}
+          envs: RELEASE_SHA,RUNTIME_ARCHIVE
+          script_stop: true
+          script: |
+            set -euo pipefail
+            RC_DIR="/opt/signy/rc/marketing-$RELEASE_SHA"
+            ARCHIVE="/tmp/$RUNTIME_ARCHIVE"
+            LOG="/tmp/signy-marketing-rc-$RELEASE_SHA.log"
+            command -v node >/dev/null
+            test -f "$ARCHIVE"
+            if ss -ltn | grep -q ':3011 '; then echo "RC port 3011 is already in use."; exit 1; fi
+            sudo mkdir -p /opt/signy/rc
+            sudo rm -rf "$RC_DIR"
+            sudo mkdir -p "$RC_DIR"
+            sudo chown "$USER":"$USER" "$RC_DIR"
+            tar -xzf "$ARCHIVE" -C "$RC_DIR"
+            test "$(cat "$RC_DIR/RELEASE_SHA")" = "$RELEASE_SHA"
+            cd "$RC_DIR"
+            set -a
+            source /etc/signy/marketing.env
+            set +a
+            export NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3011
+            node server.js >"$LOG" 2>&1 &
+            RC_PID=$!
+            cleanup() {
+              kill "$RC_PID" 2>/dev/null || true
+              wait "$RC_PID" 2>/dev/null || true
+              sudo rm -rf "$RC_DIR"
+              rm -f "$ARCHIVE" "$LOG"
+            }
+            trap cleanup EXIT
+            healthy=false
+            for _ in $(seq 1 30); do
+              if curl --fail --silent --show-error --max-time 5 http://127.0.0.1:3011/marketing >/dev/null; then healthy=true; break; fi
+              sleep 1
+            done
+            if [[ "$healthy" != "true" ]]; then cat "$LOG" || true; exit 1; fi
+            curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3011/marketing/how-it-works >/dev/null
+            curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3011/marketing/trust >/dev/null
+            curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3011/marketing/request-demo >/dev/null
+            echo "Marketing RC passed for $RELEASE_SHA"
+
+      - name: Remove temporary SSH rule
+        if: ${{ always() && steps.allow-ssh.outputs.cidr != '' }}
+        shell: bash
+        run: |
+          aws ec2 revoke-security-group-ingress --group-id "${{ vars.PRODUCTION_SECURITY_GROUP_ID }}" --protocol tcp --port 22 --cidr "${{ steps.allow-ssh.outputs.cidr }}" || true
