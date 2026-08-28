@@ -3,12 +3,8 @@ name: Deploy Marketing RC
 on:
   workflow_dispatch:
     inputs:
-      release_sha:
-        description: "Full 40-character main commit SHA to prove as a release candidate"
-        required: true
-        type: string
       confirm_rc:
-        description: "Type PROVE to build and exercise the exact release candidate"
+        description: "Type PROVE to build and exercise the current main commit as the release candidate"
         required: true
         type: string
 
@@ -28,36 +24,35 @@ jobs:
     environment: production
     timeout-minutes: 25
     env:
-      RELEASE_SHA: ${{ inputs.release_sha }}
-      RUNTIME_ARCHIVE: marketing-runtime-${{ inputs.release_sha }}.tgz
-      RUNTIME_CHECKSUM: marketing-runtime-${{ inputs.release_sha }}.sha256
+      RELEASE_SHA: ${{ github.sha }}
+      RUNTIME_ARCHIVE: marketing-runtime-${{ github.sha }}.tgz
+      RUNTIME_CHECKSUM: marketing-runtime-${{ github.sha }}.sha256
 
     steps:
-      - name: Require explicit RC confirmation and valid SHA
+      - name: Require main and explicit RC confirmation
         shell: bash
         run: |
-          if [[ "${{ inputs.confirm_rc }}" != "PROVE" ]]; then
-            echo "RC run cancelled: confirmation must be exactly PROVE."
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "RC workflow must be run from main."
             exit 1
           fi
-          if [[ ! "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "release_sha must be a full 40-character Git commit SHA."
+          if [[ "${{ inputs.confirm_rc }}" != "PROVE" ]]; then
+            echo "RC run cancelled: confirmation must be exactly PROVE."
             exit 1
           fi
 
       - name: Checkout exact candidate
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.release_sha }}
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Require candidate to be contained in main
+      - name: Verify exact candidate is current main
         shell: bash
         run: |
           test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
           git fetch origin main --no-tags
-          git merge-base --is-ancestor "$RELEASE_SHA" origin/main
+          test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
 
       - name: Require successful CI for the exact candidate
         shell: bash
@@ -114,7 +109,7 @@ jobs:
       - name: Preserve proven runtime artifact
         uses: actions/upload-artifact@v4
         with:
-          name: marketing-runtime-${{ inputs.release_sha }}
+          name: marketing-runtime-${{ github.sha }}
           path: |
             ${{ env.RUNTIME_ARCHIVE }}
             ${{ env.RUNTIME_CHECKSUM }}
