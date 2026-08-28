@@ -10,6 +10,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   basePath: publicBasePath,
+  output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
