@@ -1,6 +1,7 @@
 import { JourneyStory } from "@/components/journey-story";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { withBasePath } from "@/lib/routing";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -27,7 +28,7 @@ export default function HowItWorksPage() {
           </div>
           <div className="page-hero-media">
             <Image
-              src="/images/signy-workflow.webp"
+              src={withBasePath("/images/signy-workflow.webp")}
               alt="A colorful journey from document preparation through signing and completion"
               fill
               priority
