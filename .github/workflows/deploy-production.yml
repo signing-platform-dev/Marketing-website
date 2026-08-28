@@ -80,6 +80,28 @@ jobs:
           if [[ -d public ]]; then
             cp -a public .next/standalone/public
           fi
+
+          images=(
+            signy-banking.webp
+            signy-healthcare.webp
+            signy-professional-services.webp
+            signy-signing-desk.webp
+            signy-service-confirmation.webp
+          )
+          for image in "${images[@]}"; do
+            path=".next/standalone/public/images/$image"
+            test -f "$path" || { echo "Release is missing marketing image: $path"; exit 1; }
+            bytes="$(wc -c < "$path" | tr -d ' ')"
+            if (( bytes < 30000 )); then
+              echo "Release contains an unexpectedly small/corrupt marketing image: $path ($bytes bytes)"
+              exit 1
+            fi
+            if grep -a -q 'trimmedbyassistant' "$path"; then
+              echo "Release marketing image contains a truncation marker: $path"
+              exit 1
+            fi
+          done
+
           cp deploy/ec2/signy-marketing.service .next/standalone/signy-marketing.service
           printf '%s\n' "$GITHUB_SHA" > .next/standalone/RELEASE_SHA
 
@@ -161,6 +183,28 @@ jobs:
             test -f "$RELEASE/server.js"
             test -f "$RELEASE/signy-marketing.service"
             test "$(cat "$RELEASE/RELEASE_SHA")" = "$EXPECTED_SHA"
+
+            images=(
+              signy-banking.webp
+              signy-healthcare.webp
+              signy-professional-services.webp
+              signy-signing-desk.webp
+              signy-service-confirmation.webp
+            )
+            for image in "${images[@]}"; do
+              path="$RELEASE/public/images/$image"
+              test -f "$path" || { echo "EC2 release is missing marketing image: $path"; exit 1; }
+              bytes="$(wc -c < "$path" | tr -d ' ')"
+              if (( bytes < 30000 )); then
+                echo "EC2 release contains an unexpectedly small/corrupt marketing image: $path ($bytes bytes)"
+                exit 1
+              fi
+              if grep -a -q 'trimmedbyassistant' "$path"; then
+                echo "EC2 release marketing image contains a truncation marker: $path"
+                exit 1
+              fi
+            done
+
             sudo chown -R signy-marketing:signy-marketing "$RELEASE"
 
             if sudo test -f "$SERVICE_FILE"; then
@@ -219,15 +263,41 @@ jobs:
             df -h /
             echo "EC2 marketing deployment passed for $EXPECTED_SHA"
 
-      - name: Public route smoke checks
+      - name: Public route and image smoke checks
         shell: bash
         run: |
+          set -euo pipefail
           curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/ >/dev/null
           curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/marketing >/dev/null
           curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/marketing/how-it-works >/dev/null
           curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/marketing/request-demo >/dev/null
           curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/mock-erp/ >/dev/null
           curl --fail --silent --show-error --max-time 20 https://signplatform.duckdns.org/platform-admin/ >/dev/null
+
+          images=(
+            signy-banking.webp
+            signy-healthcare.webp
+            signy-professional-services.webp
+            signy-signing-desk.webp
+            signy-service-confirmation.webp
+          )
+          for image in "${images[@]}"; do
+            tmp="$(mktemp)"
+            curl --fail --silent --show-error --max-time 20 \
+              "https://signplatform.duckdns.org/marketing/images/$image" -o "$tmp"
+            bytes="$(wc -c < "$tmp" | tr -d ' ')"
+            if (( bytes < 30000 )); then
+              echo "Public marketing image failed size check: $image ($bytes bytes)"
+              rm -f "$tmp"
+              exit 1
+            fi
+            if grep -a -q 'trimmedbyassistant' "$tmp"; then
+              echo "Public marketing image contains a truncation marker: $image"
+              rm -f "$tmp"
+              exit 1
+            fi
+            rm -f "$tmp"
+          done
 
       - name: Remove temporary SSH rule
         if: ${{ always() && steps.allow-ssh.outputs.cidr != '' }}
