@@ -105,7 +105,7 @@ jobs:
           RUNNER_CIDR="${RUNNER_IP}/32"
           echo "cidr=$RUNNER_CIDR" >> "$GITHUB_OUTPUT"
           aws ec2 authorize-security-group-ingress \
-            --group-id "${{ vars.STAGING_SECURITY_GROUP_ID }}" \
+            --group-id "${{ secrets.STAGING_SECURITY_GROUP_ID }}" \
             --protocol tcp \
             --port 22 \
             --cidr "$RUNNER_CIDR"
@@ -211,7 +211,7 @@ jobs:
         shell: bash
         run: |
           aws ec2 revoke-security-group-ingress \
-            --group-id "${{ vars.STAGING_SECURITY_GROUP_ID }}" \
+            --group-id "${{ secrets.STAGING_SECURITY_GROUP_ID }}" \
             --protocol tcp \
             --port 22 \
             --cidr "${{ steps.allow-ssh.outputs.cidr }}" || true
