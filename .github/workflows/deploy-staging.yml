@@ -1,0 +1,217 @@
+name: Deploy Marketing Staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging:
+        description: "Type DEPLOY to deploy the current main commit to Marketing staging"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency:
+  group: marketing-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    name: Deploy and smoke-test marketing staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: staging
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      RELEASE_SHA: ${{ github.sha }}
+
+    steps:
+      - name: Require current main and explicit staging confirmation
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Staging deployment must be run from main."
+            exit 1
+          fi
+          if [[ "${{ inputs.confirm_staging }}" != "DEPLOY" ]]; then
+            echo "Staging deployment cancelled: confirmation must be exactly DEPLOY."
+            exit 1
+          fi
+
+      - name: Require successful CI for this exact commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          successful_runs="$(gh run list \
+            --repo "$GITHUB_REPOSITORY" \
+            --workflow ci.yml \
+            --commit "$RELEASE_SHA" \
+            --status success \
+            --limit 1 \
+            --json databaseId \
+            --jq 'length')"
+
+          if [[ "$successful_runs" != "1" ]]; then
+            echo "No successful CI workflow exists for $RELEASE_SHA."
+            exit 1
+          fi
+
+      - name: Checkout accepted main commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build compact no-index staging release
+        shell: bash
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.MARKETING_STAGING_SITE_URL || 'https://example.com' }}
+          NEXT_PUBLIC_SITE_INDEXABLE: "false"
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build
+
+          test -f .next/standalone/server.js
+          mkdir -p .next/standalone/.next
+          cp -a .next/static .next/standalone/.next/static
+          if [[ -d public ]]; then
+            cp -a public .next/standalone/public
+          fi
+          cp deploy/ec2/signy-marketing-staging.service .next/standalone/signy-marketing-staging.service
+          printf '%s\n' "$RELEASE_SHA" > .next/standalone/RELEASE_SHA
+
+          tar -C .next/standalone -czf marketing-staging-release.tgz .
+          test -s marketing-staging-release.tgz
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Temporarily allow this runner to SSH
+        id: allow-ssh
+        shell: bash
+        run: |
+          RUNNER_IP="$(curl --fail --silent --show-error https://checkip.amazonaws.com | tr -d '\n')"
+          test -n "$RUNNER_IP"
+          RUNNER_CIDR="${RUNNER_IP}/32"
+          echo "cidr=$RUNNER_CIDR" >> "$GITHUB_OUTPUT"
+          aws ec2 authorize-security-group-ingress \
+            --group-id "${{ vars.STAGING_SECURITY_GROUP_ID }}" \
+            --protocol tcp \
+            --port 22 \
+            --cidr "$RUNNER_CIDR"
+
+      - name: Upload compact staging release
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.STAGING_EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.STAGING_EC2_SSH_KEY }}
+          source: marketing-staging-release.tgz
+          target: /tmp
+          overwrite: true
+
+      - name: Activate staging release and roll back on failure
+        uses: appleboy/ssh-action@v1.2.2
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        with:
+          host: ${{ secrets.STAGING_EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.STAGING_EC2_SSH_KEY }}
+          envs: EXPECTED_SHA
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            APP_ROOT=/opt/signy/marketing-website-staging
+            RELEASE_ROOT=/opt/signy/staging-releases
+            RELEASE="$RELEASE_ROOT/marketing-$EXPECTED_SHA"
+            CURRENT="$APP_ROOT/current"
+            ARCHIVE=/tmp/marketing-staging-release.tgz
+            SERVICE=signy-marketing-staging
+            SERVICE_FILE="/etc/systemd/system/$SERVICE.service"
+            NODE_BIN="$(command -v node)"
+            PREVIOUS="$(readlink -f "$CURRENT" 2>/dev/null || true)"
+
+            test -n "$NODE_BIN" || { echo "Node.js is not installed on the staging host."; exit 1; }
+            test -f "$ARCHIVE" || { echo "Staging release archive was not uploaded."; exit 1; }
+
+            if ! id -u signy-marketing-staging >/dev/null 2>&1; then
+              sudo useradd --system --home "$APP_ROOT" --shell /usr/sbin/nologin signy-marketing-staging
+            fi
+
+            sudo mkdir -p "$APP_ROOT" "$RELEASE_ROOT"
+            sudo rm -rf "$RELEASE"
+            sudo mkdir -p "$RELEASE"
+            sudo chown ubuntu:ubuntu "$RELEASE"
+            tar -xzf "$ARCHIVE" -C "$RELEASE"
+            rm -f "$ARCHIVE"
+
+            test -f "$RELEASE/server.js"
+            test -f "$RELEASE/signy-marketing-staging.service"
+            test "$(cat "$RELEASE/RELEASE_SHA")" = "$EXPECTED_SHA"
+
+            sed "s|__NODE_BIN__|$NODE_BIN|" "$RELEASE/signy-marketing-staging.service" > /tmp/signy-marketing-staging.service
+            sudo install -m 0644 /tmp/signy-marketing-staging.service "$SERVICE_FILE"
+            rm -f /tmp/signy-marketing-staging.service
+            sudo chown -R signy-marketing-staging:signy-marketing-staging "$RELEASE"
+
+            rollback() {
+              echo "Marketing staging failed after cutover; rolling back."
+              sudo systemctl stop "$SERVICE" || true
+              if [[ -n "$PREVIOUS" && -d "$PREVIOUS" ]]; then
+                sudo ln -sfn "$PREVIOUS" "$CURRENT"
+                sudo systemctl start "$SERVICE" || true
+              else
+                sudo rm -f "$CURRENT"
+              fi
+            }
+
+            sudo systemctl stop "$SERVICE" 2>/dev/null || true
+            sudo ln -sfn "$RELEASE" "$CURRENT"
+            sudo systemctl daemon-reload
+            sudo systemctl enable "$SERVICE" >/dev/null
+
+            if ! sudo systemctl start "$SERVICE"; then
+              rollback
+              exit 1
+            fi
+
+            healthy=false
+            for attempt in $(seq 1 20); do
+              if curl --fail --silent --show-error --max-time 5 \
+                http://127.0.0.1:3011/marketing >/dev/null; then
+                healthy=true
+                break
+              fi
+              sleep 1
+            done
+
+            if [[ "$healthy" != "true" ]]; then
+              rollback
+              exit 1
+            fi
+
+            test "$(cat "$CURRENT/RELEASE_SHA")" = "$EXPECTED_SHA" || { rollback; exit 1; }
+            sudo systemctl --no-pager --full status "$SERVICE"
+            echo "Marketing staging passed for $EXPECTED_SHA"
+
+      - name: Remove temporary SSH rule
+        if: ${{ always() && steps.allow-ssh.outputs.cidr != '' }}
+        shell: bash
+        run: |
+          aws ec2 revoke-security-group-ingress \
+            --group-id "${{ vars.STAGING_SECURITY_GROUP_ID }}" \
+            --protocol tcp \
+            --port 22 \
+            --cidr "${{ steps.allow-ssh.outputs.cidr }}" || true
