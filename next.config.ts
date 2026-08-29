@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
+  images: {
+    // These WebP assets are already optimized. Serving them directly avoids
+    // blank optimizer responses behind the /marketing reverse proxy.
+    unoptimized: true,
+  },
   async headers() {
     return [
       {
