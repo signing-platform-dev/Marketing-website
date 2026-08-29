@@ -1,0 +1,24 @@
+[Unit]
+Description=Signy marketing website staging
+After=network.target
+
+[Service]
+Type=simple
+User=signy-marketing-staging
+Group=signy-marketing-staging
+WorkingDirectory=/opt/signy/marketing-website-staging/current
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3011
+EnvironmentFile=-/etc/signy/marketing-staging.env
+ExecStart=__NODE_BIN__ server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
