@@ -2,6 +2,7 @@ import { isIndexable, siteDescription, siteName, siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./accessibility-overrides.css";
+import "./home-hero-overrides.css";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,

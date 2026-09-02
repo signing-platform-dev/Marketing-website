@@ -52,9 +52,13 @@ export const useCaseVisuals: Record<string, MarketingVisual> = {
 };
 
 export const homeHeroSlides: Array<MarketingVisual & { label: string }> = [
+  {
+    ...industryVisuals["professional-services"],
+    label: "Professional services",
+    objectPosition: "center 58%",
+  },
   { ...industryVisuals.banking, label: "Banking" },
   { ...industryVisuals.healthcare, label: "Healthcare" },
-  { ...industryVisuals["professional-services"], label: "Professional services" },
   { ...industryVisuals.government, label: "Service desk signing" },
 ];
 

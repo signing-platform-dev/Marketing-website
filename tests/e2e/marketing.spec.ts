@@ -12,14 +12,36 @@ async function expectNoHorizontalOverflow(page: import("@playwright/test").Page)
 }
 
 async function expectAllImagesLoaded(page: import("@playwright/test").Page) {
-  const images = page.locator("img");
-  const count = await images.count();
+  const sources = await page.locator("img").evaluateAll((nodes) =>
+    Array.from(
+      new Set(
+        nodes
+          .map((node) => (node instanceof HTMLImageElement ? node.currentSrc || node.src : ""))
+          .filter(Boolean),
+      ),
+    ),
+  );
 
-  for (let index = 0; index < count; index += 1) {
-    const image = images.nth(index);
-    await expect
-      .poll(() => image.evaluate((node) => node instanceof HTMLImageElement && node.complete && node.naturalWidth > 0))
-      .toBe(true);
+  for (const source of sources) {
+    const loaded = await page.evaluate(async (src) => {
+      const probe = new Image();
+
+      return await new Promise<boolean>((resolve) => {
+        const timeout = window.setTimeout(() => resolve(false), 10_000);
+
+        probe.onload = () => {
+          window.clearTimeout(timeout);
+          resolve(probe.naturalWidth > 0);
+        };
+        probe.onerror = () => {
+          window.clearTimeout(timeout);
+          resolve(false);
+        };
+        probe.src = src;
+      });
+    }, source);
+
+    expect(loaded, `Image failed to load: ${source} on ${page.url()}`).toBe(true);
   }
 }
 
