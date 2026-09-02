@@ -1,7 +1,7 @@
 "use client";
 
 import { homeHeroSlides } from "@/content/visuals";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
@@ -23,25 +23,29 @@ export function HomeHeroCarousel() {
   return (
     <div className="home-hero-media">
       <div className="home-hero-media-stage">
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={active.src}
-            className="absolute inset-0"
-            initial={reduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-          >
-            <Image
-              src={active.src}
-              alt={active.alt}
-              fill
-              priority={activeIndex === 0}
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              style={{ objectPosition: active.objectPosition ?? "center" }}
-            />
-          </motion.div>
-        </AnimatePresence>
+        {homeHeroSlides.map((slide, index) => {
+          const isActive = index === activeIndex;
+
+          return (
+            <motion.div
+              key={slide.src}
+              className="absolute inset-0"
+              aria-hidden={!isActive}
+              animate={{ opacity: isActive ? 1 : 0 }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.55, ease: "easeOut" }}
+              style={{ pointerEvents: isActive ? "auto" : "none" }}
+            >
+              <Image
+                src={slide.src}
+                alt={isActive ? slide.alt : ""}
+                fill
+                loading="eager"
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                style={{ objectPosition: slide.objectPosition ?? "center" }}
+              />
+            </motion.div>
+          );
+        })}
       </div>
 
       <div className="home-hero-media-badge z-10">
