@@ -1,0 +1,97 @@
+name: Export Portfolio Source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/export-portfolio.yml
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PORTFOLIO_DIR: /home/ubuntu/portfolio
+
+jobs:
+  export:
+    name: Export exact portfolio files
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Temporarily allow this runner to SSH
+        id: allow-ssh
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUNNER_IP="$(curl --fail --silent --show-error https://checkip.amazonaws.com | tr -d '\n')"
+          test -n "$RUNNER_IP"
+          RUNNER_CIDR="${RUNNER_IP}/32"
+          echo "cidr=$RUNNER_CIDR" >> "$GITHUB_OUTPUT"
+          aws ec2 authorize-security-group-ingress \
+            --group-id "${{ vars.PRODUCTION_SECURITY_GROUP_ID }}" \
+            --protocol tcp \
+            --port 22 \
+            --cidr "$RUNNER_CIDR"
+
+      - name: Prepare SSH key
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.PRODUCTION_EC2_SSH_KEY }}" > ~/.ssh/portfolio_key
+          chmod 600 ~/.ssh/portfolio_key
+          ssh-keyscan -H "${{ secrets.PRODUCTION_EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Package portfolio on EC2
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/portfolio_key \
+            "${{ vars.PRODUCTION_EC2_USER }}@${{ secrets.PRODUCTION_EC2_HOST }}" \
+            'set -euo pipefail; test -f /home/ubuntu/portfolio/index.html; tar -C /home/ubuntu/portfolio -czf /tmp/portfolio-export.tgz .'
+
+      - name: Download exact portfolio archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          scp -i ~/.ssh/portfolio_key \
+            "${{ vars.PRODUCTION_EC2_USER }}@${{ secrets.PRODUCTION_EC2_HOST }}:/tmp/portfolio-export.tgz" \
+            ./portfolio-export.tgz
+          test -s portfolio-export.tgz
+          mkdir portfolio-export
+          tar -xzf portfolio-export.tgz -C portfolio-export
+          test -f portfolio-export/index.html
+
+      - name: Upload portfolio artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-export
+          path: portfolio-export/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Clean remote archive
+        if: always()
+        shell: bash
+        run: |
+          ssh -i ~/.ssh/portfolio_key \
+            "${{ vars.PRODUCTION_EC2_USER }}@${{ secrets.PRODUCTION_EC2_HOST }}" \
+            'rm -f /tmp/portfolio-export.tgz' || true
+
+      - name: Remove temporary SSH rule
+        if: ${{ always() && steps.allow-ssh.outputs.cidr != '' }}
+        shell: bash
+        run: |
+          aws ec2 revoke-security-group-ingress \
+            --group-id "${{ vars.PRODUCTION_SECURITY_GROUP_ID }}" \
+            --protocol tcp \
+            --port 22 \
+            --cidr "${{ steps.allow-ssh.outputs.cidr }}" || true
