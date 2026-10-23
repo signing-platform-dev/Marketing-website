@@ -7,7 +7,7 @@ test("interactive demo works end-to-end without a backend", async ({ page }) => 
   expect(response?.ok()).toBe(true);
 
   await expect(page.getByRole("heading", { name: "Prepare", exact: true })).toBeVisible();
-  await expect(page.getByText("Simulation only")).toBeVisible();
+  await expect(page.getByText("Safe, fictional demo")).toBeVisible();
 
   await page.getByLabel("Example customer").selectOption("Kojo Asante");
   await page.getByRole("button", { name: "Prepare sample document" }).click();
