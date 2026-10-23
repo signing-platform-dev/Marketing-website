@@ -5,11 +5,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import "./demo.css";
 import "./demo-refinement.css";
+import { absoluteSiteUrl, isIndexable } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Try the interactive Signy demo",
   description: "Try a guided, fictional document-signing journey with a sample agreement, signature and administration view. No account is required.",
-  robots: { index: false, follow: false },
+  robots: { index: isIndexable, follow: isIndexable },
+  alternates: { canonical: absoluteSiteUrl("/demo") },
 };
 
 export default function DemoPage() {
