@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Contact",
   description: "Contact the Signy team about a signing workflow or product enquiry.",
+  robots: { index: Boolean(process.env.CONTACT_DELIVERY_URL?.trim()) && process.env.NEXT_PUBLIC_SITE_INDEXABLE === "true", follow: true },
 };
 
 export default function ContactPage() {
