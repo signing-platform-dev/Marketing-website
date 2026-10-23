@@ -7,6 +7,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Request a demo",
   description: "See the Signy signing experience through a sample workflow, and tell us what your organization needs.",
+  robots: { index: Boolean(process.env.CONTACT_DELIVERY_URL?.trim()) && process.env.NEXT_PUBLIC_SITE_INDEXABLE === "true", follow: true },
 };
 
 const walkthrough = [
