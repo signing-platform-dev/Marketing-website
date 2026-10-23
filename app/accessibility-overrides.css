@@ -1,3 +1,4 @@
+/* The fourth platform card now uses the same dark workspace surface as its peers. */
 .platform-surface-card:nth-child(4) .platform-card-copy {
-  color: #50333c;
+  color: #c6cad3;
 }
