@@ -76,7 +76,6 @@ export default function TrustPage() {
                 <span className="role-card-number">{principle.number}</span>
                 <h3 className="mt-8 text-xl font-semibold tracking-[-0.03em]">{principle.title}</h3>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--signy-muted)]">{principle.description}</p>
-                <span className="slack-card-arrow" aria-hidden="true">↗</span>
               </article>
             ))}
           </div>
@@ -109,14 +108,13 @@ export default function TrustPage() {
       </section>
 
       <section className="signy-shell py-20 sm:py-28">
-        <div className="rounded-[var(--signy-radius-lg)] bg-[var(--signy-plum)] p-8 text-white sm:p-12">
+        <div className="rounded-[var(--signy-radius-lg)] bg-[#101114] p-8 text-white sm:p-12">
           <p className="section-kicker section-kicker-dark">Questions worth asking</p>
           <h2 className="section-title mt-5 max-w-3xl text-white">A serious deployment deserves precise answers.</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {questions.map((question) => (
               <div key={question} className="slack-card question-card">
                 {question}
-                <span className="slack-card-arrow" aria-hidden="true">↗</span>
               </div>
             ))}
           </div>
@@ -127,8 +125,8 @@ export default function TrustPage() {
         <div className="signy-shell">
           <h2 className="large-section-title mx-auto max-w-3xl">Bring us the workflow. We’ll make the product boundary clear.</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/request-demo" className="button-dark button-large">Request a demo <span aria-hidden="true">↗</span></Link>
-            <Link href="/how-it-works" className="button-light button-large">See how Signy works <span aria-hidden="true">↗</span></Link>
+            <Link href="/request-demo" className="button-dark button-large">Request a demo</Link>
+            <Link href="/how-it-works" className="button-light button-large">See how Signy works</Link>
           </div>
         </div>
       </section>
