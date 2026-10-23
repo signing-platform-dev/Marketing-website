@@ -10,7 +10,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   basePath: publicBasePath,
-  output: "standalone",
+  // Vercel uses the Next.js build adapter. Next.js 16.3.x fails if the adapter
+  // and "standalone" output are enabled together; EC2 still needs standalone.
+  output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
