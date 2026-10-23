@@ -41,7 +41,6 @@ export default function SolutionsPage() {
                   <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--signy-muted)]">{industry.eyebrow}</div>
                   <h2 className="resource-card-title">{industry.label}</h2>
                   <p className="resource-card-copy">{industry.outcome}</p>
-                  <span className="slack-card-arrow" aria-hidden="true">↗</span>
                 </div>
               </Link>
             );
