@@ -2,6 +2,7 @@ import { LeadForm } from "@/components/lead-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Request a demo",
@@ -59,6 +60,7 @@ export default function RequestDemoPage() {
               An example signing journey, followed by questions about your own process.
               The walkthrough is adjusted to capabilities available for your intended setup.
             </p>
+            <Link href="/demo" className="button-light mt-6">Try the self-guided demo first</Link>
 
             <div className="mt-9 border-t border-[var(--signy-border)]">
               {walkthrough.map((item) => (
