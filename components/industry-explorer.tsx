@@ -30,7 +30,6 @@ export function IndustryExplorer() {
               className={selected ? "industry-tab industry-tab-active" : "industry-tab"}
             >
               <span>{industry.label}</span>
-              <span aria-hidden="true">↗</span>
             </button>
           );
         })}
@@ -81,7 +80,7 @@ export function IndustryExplorer() {
               </div>
 
               <Link href={`/solutions/${active.slug}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[var(--signy-plum)]">
-                Explore the {active.label} story <span aria-hidden="true">↗</span>
+                Explore the {active.label} story
               </Link>
             </div>
           </motion.article>

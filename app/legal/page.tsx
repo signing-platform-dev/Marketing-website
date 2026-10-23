@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Legal notice — launch draft",
   description: "Launch-readiness legal notice for the Signy public marketing website.",
+  robots: { index: false, follow: false },
 };
 
 const items = [

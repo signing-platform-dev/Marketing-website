@@ -32,6 +32,7 @@ const navigationMenus: NavigationMenu[] = [
       {
         title: "Explore Signy",
         links: [
+          { href: "/demo", label: "Try the interactive demo", description: "Prepare, review and sign a fictional sample document." },
           { href: "/platform", label: "Platform overview", description: "See the product surfaces around the signing moment." },
           { href: "/how-it-works", label: "How it works", description: "Follow a request from preparation to completion." },
         ],
@@ -240,7 +241,6 @@ export function SiteHeader() {
                       <span className="nav-menu-feature-eyebrow">{menu.feature.eyebrow}</span>
                       <strong>{menu.feature.label}</strong>
                       <small>{menu.feature.description}</small>
-                      <span className="nav-menu-feature-arrow" aria-hidden="true">→</span>
                     </Link>
                   </div>
                 ) : null}
@@ -316,7 +316,7 @@ export function SiteHeader() {
                         </Link>
                       ))}
                       <Link href={menu.feature.href} className="mobile-nav-all-link" onClick={() => closeMobileNavigation()}>
-                        {menu.feature.eyebrow} <span aria-hidden="true">→</span>
+                        {menu.feature.eyebrow}
                       </Link>
                     </div>
                   ) : null}
@@ -333,6 +333,7 @@ export function SiteHeader() {
 
             <div className="mobile-nav-actions">
               <Link href="/platform" className="button-light button-large" onClick={() => closeMobileNavigation()}>See platform</Link>
+              <Link href="/demo" className="button-light button-large" onClick={() => closeMobileNavigation()}>Try interactive demo</Link>
               <div data-testid="mobile-demo-cta">
                 <Link href="/request-demo" className="button-dark button-large" onClick={() => closeMobileNavigation()}>Request a demo</Link>
               </div>

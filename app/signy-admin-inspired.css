@@ -1,0 +1,371 @@
+/*
+ * Signy public site — shared visual language with the Signy Admin Portal.
+ * Reference: signing-admin-web/src/signy-calm-palette.css (effective theme).
+ * Neutral white workspaces, charcoal anchors, restrained indigo #5e6ad2.
+ * No decorative dot grids, floating arrows, candy-coloured cards,
+ * all-caps microcopy, or aggressively tracked/clamped display text.
+ */
+:root {
+  --signy-ink: #17191f;
+  --signy-muted: #565c68;
+  --signy-canvas: #ffffff;
+  --signy-paper: #f7f8fb;
+  --signy-surface: #ffffff;
+  --signy-plum: #5e6ad2;
+  --signy-plum-bright: #4f5dc5;
+  --signy-plum-deep: #101114;
+  --signy-lavender: #eef0ff;
+  --signy-border: #e2e5eb;
+  --signy-border-strong: #cbd0da;
+  --signy-accent: #5e6ad2;
+  --signy-accent-strong: #4f5dc5;
+  --signy-accent-soft: #eef0ff;
+  --signy-blue: #5e6ad2;
+  --signy-cyan: #e9ecff;
+  --signy-teal: #e9eef3;
+  --signy-coral: #f0f1f5;
+  --signy-success: #167d5a;
+  --signy-warning: #8a5a10;
+  --signy-danger: #a13b32;
+  --signy-radius-sm: 0.625rem;
+  --signy-radius-md: 0.875rem;
+  --signy-radius-lg: 1.125rem;
+  --signy-shadow-soft: 0 6px 22px rgba(19, 25, 39, 0.045);
+  --signy-shadow-card: 0 10px 30px rgba(19, 25, 39, 0.055);
+  --signy-shadow-card-hover: 0 12px 32px rgba(19, 25, 39, 0.07);
+  --signy-shadow-window: 0 16px 45px rgba(19, 25, 39, 0.11);
+}
+
+html { color-scheme: light; }
+body, button, input, textarea, select {
+  font-family: "Helvetica Neue", "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
+}
+body { color: var(--signy-ink); background: #fff; }
+::selection { color: #111217; background: #d9deff; }
+:focus-visible { outline: 3px solid #7780e8; outline-offset: 3px; }
+.signy-shell { width: min(1190px, calc(100% - 3rem)); }
+
+/* The Admin Portal uses a simple bold lettermark rather than an ornate mark. */
+.signy-mark {
+  transform: none;
+  background: #5e6ad2;
+  color: white;
+  border-radius: 0.65rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  box-shadow: none;
+}
+.signy-mark::before, .signy-mark > span { display: none; }
+.signy-mark::after {
+  content: "S";
+  position: static;
+  font-weight: 750;
+  font-size: 1.34rem;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.signy-mark-compact { width: 1.8rem; height: 1.8rem; border-radius: 0.45rem; }
+.signy-mark-compact::after { font-size: 1.08rem; }
+.signy-mark-on-dark { background: #5e6ad2; color: white; }
+
+/* Typography: human-readable headings and sentence-case interface copy. */
+.hero-title, .page-title, .section-title, .large-section-title,
+.journey-step-title, .resource-card-title {
+  letter-spacing: -0.023em;
+  font-weight: 690;
+  text-wrap: balance;
+}
+.hero-title { font-size: clamp(2.25rem, 3.7vw, 3.45rem); line-height: 1.15; }
+.page-title { font-size: clamp(2.2rem, 3.5vw, 3.2rem); line-height: 1.17; }
+.section-title { font-size: clamp(1.9rem, 2.8vw, 2.65rem); line-height: 1.2; }
+.large-section-title { font-size: clamp(2.05rem, 3.2vw, 3rem); line-height: 1.18; }
+.journey-step-title { font-size: clamp(1.9rem, 2.9vw, 2.65rem); line-height: 1.2; }
+.hero-description { font-size: 1.0625rem; line-height: 1.72; max-width: 37rem; }
+.section-kicker, .section-kicker-dark, .eyebrow-pill, .eyebrow-pill-dark,
+.nav-menu-label, .nav-menu-feature-eyebrow, .product-overline,
+.product-context-card span, .product-sidebar-label,
+main .uppercase, footer .uppercase,
+main [class*="tracking-["], footer [class*="tracking-["] {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+.section-kicker, .section-kicker-dark, .eyebrow-pill, .eyebrow-pill-dark {
+  color: #4f5dc5;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+.eyebrow-pill, .eyebrow-pill-dark {
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: #4f5dc5;
+}
+.section-kicker-dark { color: #b7bdff; }
+.text-link { font-weight: 650; color: #4f5dc5; }
+.text-link:hover { color: #343fa3; }
+
+/* Quiet, clearly interactive buttons; neither hard squares nor giant pills. */
+.button-dark, .button-light, .button-white, .button-ghost-light {
+  border-radius: 0.65rem;
+  min-height: 2.85rem;
+  padding: 0.76rem 1.25rem;
+  font-weight: 660;
+  letter-spacing: normal;
+  box-shadow: none;
+  transition: color 170ms ease, background-color 170ms ease,
+    border-color 170ms ease, box-shadow 170ms ease;
+}
+.button-dark { color: white; background: #5e6ad2; border-color: #5e6ad2; }
+.button-dark:hover { color: #fff; background: #4c58bb; border-color: #4c58bb; box-shadow: 0 3px 12px rgba(94,106,210,0.16); }
+.button-light { background: white; color: #303b9d; border-color: #bbc2e9; }
+.button-light:hover { background: #f1f3ff; border-color: #5e6ad2; box-shadow: none; }
+.button-white { background: #fff; color: #222858; border-color: #fff; }
+.button-white:hover { background: #eef0ff; color: #222858; box-shadow: none; }
+.button-ghost-light { border-color: #6d7180; color: #fff; }
+.button-ghost-light:hover { color: #fff; background: #2e303b; border-color: #a4a8bd; }
+.button-large { min-height: 3.35rem; padding: 0.93rem 1.45rem; }
+button:focus-visible, a:focus-visible { outline: 3px solid #a5acfb; outline-offset: 3px; }
+
+/* Header borrows the charcoal Signy workspace frame; content stays light. */
+.site-header {
+  background: #101114;
+  border-bottom: 1px solid #2c2e34;
+  color: #f8f9fb;
+}
+.site-header-inner { min-height: 4.9rem; }
+.site-logo { font-size: 1.45rem; font-weight: 730; letter-spacing: -0.02em; }
+.site-header .nav-menu-trigger, .site-header .site-nav-link,
+.site-header .header-contact-link { color: #e6e7ec; }
+.site-header .nav-menu-trigger:hover, .site-header .site-nav-link:hover,
+.site-header .header-contact-link:hover,
+.site-header .nav-menu-trigger-active, .site-header .site-nav-link-active { color: #c9ceff; }
+.site-header .button-light { border-color: #626774; color: #f5f6fa; background: transparent; }
+.site-header .button-light:hover { background: #242632; border-color: #929bdb; color: white; }
+.nav-chevron { color: #b6bdd1; }
+.nav-menu-panel {
+  background: #fff;
+  color: var(--signy-ink);
+  border: 1px solid #e2e5eb;
+  border-radius: 0.95rem;
+  box-shadow: 0 22px 55px rgba(10, 15, 26, 0.17);
+}
+.nav-menu-label, .nav-menu-feature-eyebrow {
+  font-size: 0.81rem; font-weight: 650; color: #555e73;
+  text-transform: none; letter-spacing: normal;
+}
+.nav-menu-link { border-radius: 0.65rem; }
+.nav-menu-link:hover, .nav-menu-link[aria-current="page"] { background: #f0f2ff; color: #343fa3; }
+.nav-menu-feature { border: 1px solid #e2e5eb; border-radius: 0.8rem; background: #f7f8fb; }
+.nav-menu-feature:hover { background: #eef0ff; }
+.nav-menu-feature strong { font-weight: 690; }
+.nav-menu-feature-arrow, .slack-card-arrow, .platform-card-arrow { display: none !important; }
+.mobile-menu-button { background: #22252d; border: 1px solid #3b3f4b; border-radius: 0.65rem; }
+.mobile-menu-button:hover { background: #303541; }
+.mobile-menu-line { background: #fff; }
+.mobile-navigation { top: 4.9rem; background: white; color: #17191f; border-color: #dfe3e9; }
+.mobile-nav-link, .mobile-nav-direct, .mobile-nav-trigger { color: #17191f; }
+.mobile-nav-trigger { font-weight: 650; }
+.mobile-nav-link:hover, .mobile-nav-link[aria-current="page"] { color: #4f5dc5; background: #eef0ff; }
+.mobile-nav-actions .button-dark { background: #5e6ad2; color: white; }
+
+/* Calm two-column editorial hero, visually related to the Admin sign-in. */
+.hero-section { background: #fff; }
+.hero-copy { padding-block: 3rem; }
+.hero-announcement {
+  width: fit-content;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-left: 3px solid #5e6ad2;
+  padding: 0.2rem 0 0.2rem 0.95rem;
+  color: #3c4461;
+  font-size: 0.85rem;
+  gap: 0.55rem;
+  justify-content: flex-start;
+}
+.hero-announcement strong { color: #4f5dc5; font-size: 0.85rem; }
+.hero-title { margin-top: 1.7rem; }
+.hero-actions { gap: 0.8rem; }
+.hero-industry-proof { margin-top: 2.25rem; font-size: 0.88rem; gap: 0.65rem 1rem; }
+.hero-industry-proof a { border-color: #cbd0da; font-weight: 590; color: #454b56; }
+.hero-industry-proof a:hover { color: #4f5dc5; border-color: #4f5dc5; }
+.home-hero-copy { align-items: flex-start; text-align: left; padding: 0; }
+.home-hero-copy .hero-title, .home-hero-copy .hero-description { margin-inline: 0; }
+.home-hero-copy .hero-actions, .home-hero-copy .hero-industry-proof { justify-content: flex-start; }
+.home-hero-grid { gap: clamp(2rem, 4.5vw, 4.5rem); padding-block: clamp(3.1rem, 6vw, 5.25rem); }
+.home-hero-media { border-radius: 1rem; border: 1px solid #dfe3e9; background: #f2f3f8; box-shadow: var(--signy-shadow-card); }
+.home-hero-media-stage { background: #e9ecf4; }
+.home-hero-media-badge { background: white; border-top: 1px solid #e2e5eb; padding: 1rem 1.2rem; color: #343b49; font-weight: 630; }
+.home-hero-media-badge [class*="uppercase"] { text-transform: none; }
+.home-hero-media [aria-hidden="true"] { pointer-events: none; }
+
+/* All core marketing surfaces share the Admin workspace's white/gray system. */
+.slack-card, .industry-panel, .industry-flow-step, .highlight-card,
+.trust-panel, .page-hero-media, .journey-stage {
+  background: #fff;
+  border: 1px solid #e3e6ed;
+  border-radius: 0.95rem;
+  box-shadow: var(--signy-shadow-card);
+}
+.slack-card:hover { transform: none; border-color: #c8cde7; box-shadow: var(--signy-shadow-card-hover); }
+.workflow-card { padding: 1.65rem; min-height: 13.5rem; }
+.workflow-card-mark, .role-card-number, .claim-number, .resource-card-index {
+  width: auto; min-width: 2.5rem; height: 2.5rem; display: inline-flex;
+  align-items: center; justify-content: center;
+  padding-inline: 0.65rem;
+  border-radius: 0.65rem;
+  background: #eef0ff !important;
+  color: #4955bc !important;
+  font-size: 0.9rem;
+  font-weight: 670;
+  letter-spacing: normal;
+  box-shadow: none;
+}
+.workflow-card:nth-child(n) .workflow-card-mark,
+.role-card:nth-child(n) .role-card-number { background: #eef0ff !important; color: #4955bc !important; }
+.resource-card-media { background: #f1f3f8; }
+.resource-card-content { padding: 1.5rem; min-height: 11.75rem; }
+.resource-card-title { font-weight: 680; line-height: 1.25; }
+.resource-card-index { position: absolute; top: 1rem; left: 1rem; min-width: 2.3rem; height: 2.3rem; }
+.role-card { min-height: 12rem; padding: 1.55rem; }
+.question-card { min-height: 10rem; padding: 1.5rem; font-weight: 600; }
+.question-card:nth-child(n) { background: #fff; color: #222733; }
+.highlight-card { min-height: 7.5rem; padding: 1.5rem; font-weight: 625; }
+.highlight-card:nth-child(n) { border-top: 1px solid #e3e6ed; border-left: 3px solid #5e6ad2; }
+.industry-explorer { gap: 1.4rem; }
+.industry-tabs { gap: 0.35rem; align-content: start; }
+.industry-tab { border: 1px solid transparent; border-radius: 0.65rem; font-weight: 590; }
+.industry-tab:hover { background: #eef0ff; color: #343fa3; }
+.industry-tab-active, .industry-tab-active:hover {
+  color: #fff; background: #5e6ad2; border-color: #5e6ad2;
+}
+.industry-panel { overflow: hidden; }
+.industry-panel-media { background: #e8eaf4; }
+.industry-flow-step { min-height: 6rem; padding: 1rem; box-shadow: none; }
+.industry-flow-step:nth-child(n) {
+  background: #f7f8fb;
+  border: 1px solid #e3e6ed;
+  border-top: 1px solid #e3e6ed;
+  border-left: 3px solid #7b84d6;
+}
+.industry-panel-body { color: #17191f; }
+.industry-panel-body [class*="uppercase"] { text-transform: none; letter-spacing: normal; }
+
+/* Dark sections are quiet anchors, not multicolour decorative panels. */
+.platform-section, .demo-section { background: #101114; color: #f7f8fb; }
+.platform-section .section-title, .demo-section .large-section-title { color: #fff; }
+.platform-section .text-white\/70, .demo-section .text-white\/72 { color: #c6cad6; }
+.platform-surface-grid { gap: 1rem; }
+.platform-surface-card:nth-child(n) {
+  min-height: 15rem;
+  background: #1c1e25;
+  border: 1px solid #323540;
+  border-radius: 0.95rem;
+  color: #f9faff;
+  box-shadow: none;
+  padding: 1.55rem;
+}
+.platform-surface-card:nth-child(n):hover { border-color: #646db0; box-shadow: none; }
+.platform-surface-card .platform-card-number { color: #aeb7ff; font-size: 0.87rem; letter-spacing: normal; }
+.platform-surface-card .platform-card-copy { color: #c6cad3; }
+.platform-surface-card h3 { color: white; font-weight: 650; }
+
+/* Clear trust content rather than cards full of status dots. */
+.trust-panel { box-shadow: 0 7px 26px rgba(19,25,39,0.035); padding: clamp(1.65rem, 3.5vw, 2.75rem); }
+.trust-visual { overflow: hidden; border-radius: 0.7rem; background: #f0f1f7; }
+.claim-ledger { gap: 0; border: 1px solid #e2e5eb; border-radius: 0.75rem; background: #fff; overflow: hidden; }
+.claim-row { background: #fff; padding: 1.2rem; }
+.claim-row + .claim-row { border-top: 1px solid #e9ebf0; }
+.claim-number { flex: 0 0 auto; }
+.claim-row [aria-hidden="true"] { display: none; }
+
+/* Signing-product mockup echoes the actual Admin's black sidebar and indigo actions. */
+.hero-stage { background: #f0f2f8; border: 1px solid #e2e5eb; border-radius: 1.05rem; }
+.hero-product-frame { border: 1px solid #cbd0da; border-radius: 0.85rem; background: #fff; box-shadow: var(--signy-shadow-window); }
+.hero-product-toolbar { background: #f9fafc; }
+.product-sidebar { background: #101114; }
+.product-sidebar-item-active { background: #303547; }
+.product-journey-step-active { background: #eef0ff; border-color: #bec5f0; }
+.product-context-card { background: #eef0ff; border-radius: 0.7rem; }
+.product-step-marker { border: 1px solid #ccd1db; border-radius: 0.55rem; }
+.product-step-marker-complete, .product-step-marker-active { background: #5e6ad2; border-color: #5e6ad2; }
+.product-document-sheet { border-radius: 0.7rem; }
+.journey-stage { background: #f7f8fb; }
+.journey-stage-card { border-radius: 0.7rem; border: 1px solid #e3e6ed; box-shadow: 0 8px 25px rgba(19,25,39,0.08); }
+.journey-copy { opacity: 0.72; }
+.journey-copy-active { opacity: 1; }
+.page-hero-media { background: #f0f2f8; }
+.page-hero-media-dark { box-shadow: var(--signy-shadow-card); }
+
+/* Forms keep the same simple, accessible shape as Admin workspace controls. */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  border-radius: 0.65rem !important;
+  border-color: #cbd0da;
+  background: #fff;
+  color: #17191f;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #858de6;
+  outline-offset: 1px;
+  border-color: #5e6ad2;
+}
+footer { background: #f7f8fb; color: #17191f; }
+footer a:hover { color: #4f5dc5; }
+
+@media (min-width: 1024px) {
+  .home-hero-grid { grid-template-columns: minmax(0, 0.97fr) minmax(0, 1.03fr); }
+  .home-hero-media, .home-hero-media-stage { min-height: 32rem; }
+  .home-hero-copy .hero-title { max-width: 35rem; }
+  .home-hero-copy .hero-description { max-width: 32rem; }
+}
+@media (max-width: 1023px) {
+  .home-hero-copy { align-items: flex-start; text-align: left; }
+  .home-hero-copy .hero-title, .home-hero-copy .hero-description { margin-inline: 0; }
+  .home-hero-copy .hero-actions, .home-hero-copy .hero-industry-proof { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  .signy-shell { width: calc(100% - 2rem); }
+  .site-header-inner { min-height: 4.9rem; }
+  .site-logo { font-size: 1.35rem; }
+  .signy-mark { width: 2rem; height: 2rem; }
+  .hero-title, .home-hero-copy .hero-title { font-size: clamp(2rem, 8vw, 2.55rem); line-height: 1.18; }
+  .page-title { font-size: clamp(2rem, 7.4vw, 2.45rem); }
+  .section-title { font-size: clamp(1.85rem, 6.8vw, 2.2rem); }
+  .large-section-title { font-size: clamp(1.95rem, 7vw, 2.4rem); }
+  .hero-copy { padding-top: 2.5rem; padding-bottom: 0; }
+  .home-hero-grid { padding-block: 2.25rem 3.75rem; gap: 2rem; }
+  .hero-announcement { width: auto; font-size: 0.78rem; gap: 0.3rem; }
+  .hero-announcement strong { font-size: 0.78rem; }
+  .hero-industry-proof { flex-wrap: wrap; white-space: normal; overflow-x: visible; }
+  .home-hero-copy .hero-industry-proof { flex-wrap: wrap; gap: 0.6rem 0.85rem; }
+  .home-hero-media { margin-inline: 0; border-radius: 0.85rem; }
+  .home-hero-media-stage { min-height: 21rem; }
+  .home-hero-media { grid-template-rows: minmax(21rem, 1fr) auto; }
+  .hero-stage { margin-inline: 0; }
+  .platform-surface-card:nth-child(n) { min-height: 12rem; }
+}
+
+/* Mobile navigation lives inside the dark header DOM but is itself light.
+   Explicitly reset its secondary CTA to avoid white text on a white button. */
+.site-header .mobile-navigation .mobile-nav-actions .button-light {
+  display: inline-flex;
+  color: #303b9d;
+  background-color: #fff;
+  border: 1.5px solid #8993da;
+  box-shadow: none;
+  opacity: 1;
+  font-weight: 700;
+  text-shadow: none;
+}
+.site-header .mobile-navigation .mobile-nav-actions .button-light:hover,
+.site-header .mobile-navigation .mobile-nav-actions .button-light:focus-visible {
+  color: #252f83;
+  background-color: #eef0ff;
+  border-color: #5e6ad2;
+}
+@media (prefers-contrast: more) {
+  .site-header .mobile-navigation .mobile-nav-actions .button-light {
+    color: #18206a;
+    border: 2px solid #18206a;
+  }
+}

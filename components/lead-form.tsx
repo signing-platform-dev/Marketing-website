@@ -129,7 +129,6 @@ export function LeadForm({ intent, enabled }: LeadFormProps) {
       <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <button type="submit" disabled={!enabled || state === "submitting"} className="button-dark button-large disabled:cursor-not-allowed disabled:opacity-45">
           {state === "submitting" ? "Sending…" : intent === "demo" ? "Request a demo" : "Send enquiry"}
-          <span aria-hidden="true">↗</span>
         </button>
         <p className="m-0 text-xs leading-5 text-[var(--signy-muted)] sm:max-w-xs sm:text-right">
           {enabled ? "Only the fields shown here are sent through the enquiry channel." : "Submission is disabled in this preview until the secure delivery channel is connected."}

@@ -5,6 +5,7 @@ const footerGroups = [
     title: "Explore",
     links: [
       ["How it works", "/how-it-works"],
+      ["Interactive demo", "/demo"],
       ["Platform", "/platform"],
       ["Trust", "/trust"],
     ],

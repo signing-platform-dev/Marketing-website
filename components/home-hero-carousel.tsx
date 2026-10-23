@@ -50,7 +50,7 @@ export function HomeHeroCarousel() {
 
       <div className="home-hero-media-badge z-10">
         <span>{active.label}</span>
-        <div className="flex items-center gap-1" role="group" aria-label="Signing examples">
+        <div className="flex items-center gap-1.5" role="group" aria-label="Signing examples">
           {homeHeroSlides.map((slide, index) => (
             <button
               key={slide.src}
@@ -58,16 +58,13 @@ export function HomeHeroCarousel() {
               aria-label={`Show ${slide.label} signing example`}
               aria-current={index === activeIndex ? "true" : undefined}
               onClick={() => setActiveIndex(index)}
-              className="flex h-6 w-6 items-center justify-center border-0 bg-transparent p-0"
+              className={
+                index === activeIndex
+                  ? "inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-[var(--signy-plum)] bg-[var(--signy-lavender)] px-2 text-xs font-semibold text-[var(--signy-plum)]"
+                  : "inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-[var(--signy-border)] bg-white px-2 text-xs font-medium text-[var(--signy-muted)] hover:border-[var(--signy-plum)] hover:text-[var(--signy-plum)]"
+              }
             >
-              <span
-                aria-hidden="true"
-                className={
-                  index === activeIndex
-                    ? "h-2.5 w-2.5 rounded-full bg-[var(--signy-plum)]"
-                    : "h-2.5 w-2.5 rounded-full border border-[var(--signy-border-strong)] bg-white"
-                }
-              />
+              {index + 1}
             </button>
           ))}
         </div>
