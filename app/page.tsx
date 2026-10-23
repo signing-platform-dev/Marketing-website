@@ -42,7 +42,6 @@ export default function Home() {
             <Link href="/how-it-works" className="hero-announcement">
               <span>Document signing built around your workflow</span>
               <strong>See how it works</strong>
-              <span aria-hidden="true">→</span>
             </Link>
 
             <h1 className="hero-title">Document signing that stays connected to the work.</h1>
@@ -82,7 +81,7 @@ export default function Home() {
             <WorkflowPreview />
           </div>
           <div className="mt-10">
-            <Link href="/how-it-works" className="text-link">Follow the complete journey <span aria-hidden="true">→</span></Link>
+            <Link href="/how-it-works" className="text-link">Follow the complete journey</Link>
           </div>
         </div>
       </section>
@@ -117,7 +116,6 @@ export default function Home() {
               <article key={title} className="slack-card platform-surface-card">
                 <div className="flex items-start justify-between gap-6">
                   <span className="platform-card-number text-xs font-semibold tracking-[0.16em]">{number}</span>
-                  <span className="slack-card-arrow platform-card-arrow" aria-hidden="true">↗</span>
                 </div>
                 <h3 className="mt-12 text-xl font-semibold tracking-[-0.03em]">{title}</h3>
                 <p className="platform-card-copy mt-3 max-w-md text-sm leading-6">{description}</p>
@@ -158,7 +156,6 @@ export default function Home() {
                       <div className="text-sm font-semibold">{title}</div>
                       <div className="mt-1 text-xs leading-5 text-[var(--signy-muted)]">{description}</div>
                     </div>
-                    <span className="ml-auto text-[var(--signy-success)]" aria-hidden="true">●</span>
                   </div>
                 ))}
               </div>
