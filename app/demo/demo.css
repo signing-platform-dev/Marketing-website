@@ -171,3 +171,11 @@
 @media (prefers-reduced-motion: reduce) {
   .sim-demo-primary, .sim-demo-secondary { transition: none; }
 }
+
+/* AA contrast corrections for document microcopy and numbered progress. */
+.sim-demo-progress-number { color: #555d6c; }
+.sim-demo-paper-header small,
+.sim-demo-paper-detail > span,
+.sim-demo-paper-signature em,
+.sim-demo-paper-footer { color: #515b6a; }
+.sim-demo-paper-signature-art { display: block; width: auto; height: auto; max-width: min(100%, 15rem); max-height: 4rem; object-fit: contain; object-position: left center; }
