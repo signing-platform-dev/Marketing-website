@@ -22,7 +22,7 @@ test("interactive demo works end-to-end without a backend", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Sign", exact: true })).toBeVisible();
   const finishButton = page.getByRole("button", { name: "Complete sample signing" });
   await expect(finishButton).toBeDisabled();
-  await page.getByLabel("Sample signature").fill("Kojo Asante");
+  await page.getByLabel("Sample signature", { exact: true }).fill("Kojo Asante");
   await finishButton.click();
 
   await expect(page.getByText("You finished the walkthrough.")).toBeVisible();
