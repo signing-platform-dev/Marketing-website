@@ -50,8 +50,8 @@ export default function Home() {
             </p>
 
             <div className="hero-actions">
-              <Link href="/request-demo" className="button-dark button-large">Request a demo</Link>
-              <Link href="/platform" className="button-light button-large">Explore the platform</Link>
+              <Link href="/demo" className="button-dark button-large">Try the interactive demo</Link>
+              <Link href="/request-demo" className="button-light button-large">Request a live demo</Link>
             </div>
 
             <nav className="hero-industry-proof" aria-label="Explore Signy by industry">
@@ -173,8 +173,8 @@ export default function Home() {
               Tell us about your organization, industry and signing workflow. We’ll use that context to shape a useful product conversation around the moment a document needs to move from ready to signed.
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <Link href="/request-demo" className="button-white button-large">Request a demo</Link>
-              <Link href="/platform" className="button-ghost-light button-large">Explore the platform</Link>
+              <Link href="/demo" className="button-white button-large">Try the interactive demo</Link>
+              <Link href="/request-demo" className="button-ghost-light button-large">Request a live demo</Link>
             </div>
           </div>
         </div>
