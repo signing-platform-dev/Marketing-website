@@ -32,6 +32,7 @@ const navigationMenus: NavigationMenu[] = [
       {
         title: "Explore Signy",
         links: [
+          { href: "/demo", label: "Try the interactive demo", description: "Prepare, review and sign a fictional sample document." },
           { href: "/platform", label: "Platform overview", description: "See the product surfaces around the signing moment." },
           { href: "/how-it-works", label: "How it works", description: "Follow a request from preparation to completion." },
         ],
@@ -332,6 +333,7 @@ export function SiteHeader() {
 
             <div className="mobile-nav-actions">
               <Link href="/platform" className="button-light button-large" onClick={() => closeMobileNavigation()}>See platform</Link>
+              <Link href="/demo" className="button-light button-large" onClick={() => closeMobileNavigation()}>Try interactive demo</Link>
               <div data-testid="mobile-demo-cta">
                 <Link href="/request-demo" className="button-dark button-large" onClick={() => closeMobileNavigation()}>Request a demo</Link>
               </div>
