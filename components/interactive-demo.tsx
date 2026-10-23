@@ -52,6 +52,12 @@ export function InteractiveDemo() {
   const drawingRef = useRef(false);
 
   const document = documentContent[documentType];
+  const focusByStage = [
+    { title: "Choose a document and customer", text: "Your choices will appear in the sample agreement." },
+    { title: "Review the example agreement", text: "Check the document preview, then confirm you have reviewed it." },
+    { title: "Add your sample signature", text: "Type your name or sign with your finger, mouse or stylus." },
+    { title: "See the completed example", text: "Review the sample record, or start again with another document." },
+  ] as const;
   const hasSignature = signatureMode === "type"
     ? typedSignature.trim().length >= 2
     : hasDrawing;
@@ -141,7 +147,7 @@ export function InteractiveDemo() {
               <span>Sample Bank · Customer signing</span>
             </div>
           </div>
-          <span className="sim-demo-mode">Simulation only</span>
+          <span className="sim-demo-mode">Safe, fictional demo</span>
         </div>
 
         <div className="sim-demo-progress" aria-label="Demo progress">
@@ -153,6 +159,7 @@ export function InteractiveDemo() {
             >
               <span className="sim-demo-progress-number">{String(index + 1).padStart(2, "0")}</span>
               <span className="sim-demo-progress-label">{item.title}</span>
+              {index === stage && <span className="sim-demo-progress-active" aria-hidden="true">Current</span>}
             </div>
           ))}
         </div>
@@ -164,11 +171,16 @@ export function InteractiveDemo() {
               <h2>{stages[stage].title}</h2>
               <p>{stages[stage].description}</p>
             </div>
+            <div className="sim-demo-focus">
+              <span className="sim-demo-focus-label">Your next action</span>
+              <h3>{focusByStage[stage].title}</h3>
+              <p>{focusByStage[stage].text}</p>
+            </div>
 
             {stage === 0 && (
               <div className="sim-demo-form">
                 <p className="sim-demo-help">
-                  You are acting as a staff member preparing a document for a fictional customer.
+                  Imagine you are helping a customer at a bank service desk.
                 </p>
                 <label htmlFor="sample-document-type">Document</label>
                 <select
@@ -187,10 +199,7 @@ export function InteractiveDemo() {
                 >
                   {samplePeople.map((name) => <option key={name} value={name}>{name}</option>)}
                 </select>
-                <div className="sim-demo-info">
-                  <strong>Nothing is sent.</strong>
-                  <p>These are preset fictional names and documents. No account or database connection is used.</p>
-                </div>
+                <p className="sim-demo-local-note">Only sample information is used. Nothing is sent to a server.</p>
                 <button className="sim-demo-primary" type="button" onClick={() => setStage(1)}>
                   Prepare sample document
                 </button>
@@ -200,11 +209,13 @@ export function InteractiveDemo() {
             {stage === 1 && (
               <div className="sim-demo-form">
                 <p className="sim-demo-help">
-                  Now view the example document as {person}. Review the sample text on the right, or below on mobile.
+                  You are now viewing the agreement as {person}.
                 </p>
-                <div className="sim-demo-info">
+                <div className="sim-demo-info sim-demo-document-summary">
+                  <span className="sim-demo-summary-caption">Ready to review</span>
                   <strong>{document.title}</strong>
-                  <p>Assigned to {person}. This example is not legally binding.</p>
+                  <p>Prepared for {person}</p>
+                  <a href="#sim-demo-document" className="sim-demo-jump-link">View sample document</a>
                 </div>
                 <label className="sim-demo-check">
                   <input
@@ -228,7 +239,7 @@ export function InteractiveDemo() {
             {stage === 2 && (
               <div className="sim-demo-form">
                 <p className="sim-demo-help">
-                  Try signing the fictional document. You can type a sample name or draw with your finger, mouse or stylus.
+                  Pick whichever signing method feels most natural.
                 </p>
                 <div className="sim-demo-sign-tabs" role="group" aria-label="Choose a sample signature method">
                   <button
@@ -296,10 +307,10 @@ export function InteractiveDemo() {
 
             {stage === 3 && (
               <div className="sim-demo-form">
-                <div className="sim-demo-complete-badge">Example completed</div>
+                <div className="sim-demo-complete-badge">Sample signing completed</div>
                 <h3 className="sim-demo-success-title">You finished the walkthrough.</h3>
                 <p className="sim-demo-help">
-                  The fictional customer signed the sample. Below is how a related job might appear to an administrator.
+                  The fictional document is complete. Here is how this example could appear to an administrator.
                 </p>
                 <div className="sim-demo-record">
                   <div className="sim-demo-record-row"><span>Job</span><strong>SB-DEMO-1042</strong></div>
@@ -325,10 +336,10 @@ export function InteractiveDemo() {
                 <span>Document preview</span>
                 <strong>SB-DEMO-1042</strong>
               </div>
-              <span className="sim-demo-document-tag">Sample · Not valid</span>
+              <span className="sim-demo-document-tag">Fictional example</span>
             </div>
 
-            <div className="sim-demo-document-wrap">
+            <div className="sim-demo-document-wrap" id="sim-demo-document">
               <article className="sim-demo-paper" aria-label="Fictional signing document">
                 <div className="sim-demo-paper-header">
                   <div className="sim-demo-paper-brand">S<span>B</span></div>
@@ -384,7 +395,7 @@ export function InteractiveDemo() {
             </div>
             <div className="sim-demo-document-bottom">
               <span>Sample Bank and every customer shown here are fictional.</span>
-              <span>Local browser simulation</span>
+              <span>Not a real signing transaction</span>
             </div>
           </div>
         </div>
