@@ -344,3 +344,28 @@ footer a:hover { color: #4f5dc5; }
   .hero-stage { margin-inline: 0; }
   .platform-surface-card:nth-child(n) { min-height: 12rem; }
 }
+
+/* Mobile navigation lives inside the dark header DOM but is itself light.
+   Explicitly reset its secondary CTA to avoid white text on a white button. */
+.site-header .mobile-navigation .mobile-nav-actions .button-light {
+  display: inline-flex;
+  color: #303b9d;
+  background-color: #fff;
+  border: 1.5px solid #8993da;
+  box-shadow: none;
+  opacity: 1;
+  font-weight: 700;
+  text-shadow: none;
+}
+.site-header .mobile-navigation .mobile-nav-actions .button-light:hover,
+.site-header .mobile-navigation .mobile-nav-actions .button-light:focus-visible {
+  color: #252f83;
+  background-color: #eef0ff;
+  border-color: #5e6ad2;
+}
+@media (prefers-contrast: more) {
+  .site-header .mobile-navigation .mobile-nav-actions .button-light {
+    color: #18206a;
+    border: 2px solid #18206a;
+  }
+}
