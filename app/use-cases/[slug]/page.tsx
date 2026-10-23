@@ -38,7 +38,7 @@ export default async function UseCasePage({ params }: UseCasePageProps) {
       <section className="border-b border-[var(--signy-border)] bg-white py-20 sm:py-28">
         <div className="signy-shell grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
           <div>
-            <Link href="/use-cases" className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--signy-accent-strong)]">← All use cases</Link>
+            <Link href="/use-cases" className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--signy-accent-strong)]">All use cases</Link>
             <div className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--signy-muted)]">{useCase.eyebrow}</div>
             <h1 className="page-title mt-4">{useCase.label}</h1>
           </div>
@@ -66,7 +66,6 @@ export default async function UseCasePage({ params }: UseCasePageProps) {
             <article key={step} className="slack-card role-card">
               <span className="role-card-number">0{index + 1}</span>
               <h2 className="mt-8 text-xl font-semibold tracking-[-0.035em]">{step}</h2>
-              <span className="slack-card-arrow" aria-hidden="true">↗</span>
             </article>
           ))}
         </div>
@@ -85,7 +84,7 @@ export default async function UseCasePage({ params }: UseCasePageProps) {
       <section className="signy-shell py-20 text-center sm:py-28">
         <p className="section-kicker">Next</p>
         <h2 className="large-section-title mx-auto mt-5 max-w-3xl">See how the same signing layer changes across industries.</h2>
-        <Link href="/solutions" className="button-dark button-large mt-8">Explore industries <span aria-hidden="true">↗</span></Link>
+        <Link href="/solutions" className="button-dark button-large mt-8">Explore industries</Link>
       </section>
       <SiteFooter />
     </main>
