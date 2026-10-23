@@ -51,7 +51,6 @@ export default function HowItWorksPage() {
               <span className="role-card-number">0{index + 1}</span>
               <h2 className="mt-8 text-xl font-semibold tracking-[-0.03em]">{title}</h2>
               <p className="mt-4 text-sm leading-6 text-[var(--signy-muted)]">{copy}</p>
-              <span className="slack-card-arrow" aria-hidden="true">↗</span>
             </article>
           ))}
         </div>
@@ -61,7 +60,7 @@ export default function HowItWorksPage() {
         <p className="section-kicker">Explore the fit</p>
         <h2 className="large-section-title mx-auto mt-5 max-w-4xl">The same signing story can appear inside very different organizations.</h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/solutions" className="button-dark button-large">Explore industries <span aria-hidden="true">↗</span></Link>
+          <Link href="/solutions" className="button-dark button-large">Explore industries</Link>
           <Link href="/use-cases" className="button-light button-large">Explore use cases</Link>
         </div>
       </section>
