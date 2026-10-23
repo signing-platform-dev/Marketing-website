@@ -27,7 +27,6 @@ export function WorkflowPreview() {
             <div className="workflow-card-mark">{number}</div>
             <h3 className="mb-2 mt-9 text-lg font-semibold">{title}</h3>
             <p className="m-0 text-sm leading-6 text-[var(--signy-muted)]">{description}</p>
-            <span className="slack-card-arrow" aria-hidden="true">↗</span>
           </motion.article>
         ))}
       </div>
