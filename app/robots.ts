@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   return {
-    rules: [{ userAgent: "*", allow: crawlRoot }],
+    rules: [{ userAgent: "*", allow: crawlRoot, disallow: ["/api/"] }],
     sitemap: absoluteSiteUrl("/sitemap.xml"),
   };
 }
