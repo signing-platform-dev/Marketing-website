@@ -240,7 +240,6 @@ export function SiteHeader() {
                       <span className="nav-menu-feature-eyebrow">{menu.feature.eyebrow}</span>
                       <strong>{menu.feature.label}</strong>
                       <small>{menu.feature.description}</small>
-                      <span className="nav-menu-feature-arrow" aria-hidden="true">→</span>
                     </Link>
                   </div>
                 ) : null}
@@ -316,7 +315,7 @@ export function SiteHeader() {
                         </Link>
                       ))}
                       <Link href={menu.feature.href} className="mobile-nav-all-link" onClick={() => closeMobileNavigation()}>
-                        {menu.feature.eyebrow} <span aria-hidden="true">→</span>
+                        {menu.feature.eyebrow}
                       </Link>
                     </div>
                   ) : null}
