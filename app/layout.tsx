@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./accessibility-overrides.css";
 import "./home-hero-overrides.css";
+import "./signy-admin-inspired.css";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
