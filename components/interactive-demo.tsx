@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 type Stage = 0 | 1 | 2 | 3;
@@ -45,6 +46,7 @@ export function InteractiveDemo() {
   const [signatureMode, setSignatureMode] = useState<SignatureMode>("type");
   const [typedSignature, setTypedSignature] = useState("");
   const [hasDrawing, setHasDrawing] = useState(false);
+  const [drawnSignatureUrl, setDrawnSignatureUrl] = useState("");
   const [completedTime, setCompletedTime] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawingRef = useRef(false);
@@ -66,12 +68,16 @@ export function InteractiveDemo() {
     context.strokeStyle = "#28324b";
     context.lineCap = "round";
     context.lineJoin = "round";
+    const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (event.clientY - rect.top) * (canvas.height / rect.height);
     context.beginPath();
-    context.moveTo(
-      (event.clientX - rect.left) * (canvas.width / rect.width),
-      (event.clientY - rect.top) * (canvas.height / rect.height),
-    );
+    context.arc(x, y, 1.6, 0, Math.PI * 2);
+    context.fillStyle = "#28324b";
+    context.fill();
+    context.beginPath();
+    context.moveTo(x, y);
     drawingRef.current = true;
+    setHasDrawing(true);
   }
 
   function continueDrawing(event: ReactPointerEvent<HTMLCanvasElement>) {
@@ -98,6 +104,7 @@ export function InteractiveDemo() {
     canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     drawingRef.current = false;
     setHasDrawing(false);
+    setDrawnSignatureUrl("");
   }
 
   function restart() {
@@ -113,6 +120,7 @@ export function InteractiveDemo() {
 
   function finishSigning() {
     if (!hasSignature) return;
+    setDrawnSignatureUrl(signatureMode === "draw" ? canvasRef.current?.toDataURL("image/png") ?? "" : "");
     setCompletedTime(
       new Intl.DateTimeFormat("en-GB", {
         day: "numeric", month: "short", year: "numeric",
@@ -227,7 +235,7 @@ export function InteractiveDemo() {
                     type="button"
                     className={signatureMode === "type" ? "is-active" : ""}
                     aria-pressed={signatureMode === "type"}
-                    onClick={() => setSignatureMode("type")}
+                    onClick={() => { clearDrawing(); setSignatureMode("type"); }}
                   >
                     Type signature
                   </button>
@@ -235,7 +243,7 @@ export function InteractiveDemo() {
                     type="button"
                     className={signatureMode === "draw" ? "is-active" : ""}
                     aria-pressed={signatureMode === "draw"}
-                    onClick={() => setSignatureMode("draw")}
+                    onClick={() => { setHasDrawing(false); setSignatureMode("draw"); }}
                   >
                     Draw signature
                   </button>
@@ -278,7 +286,7 @@ export function InteractiveDemo() {
                 )}
                 <p className="sim-demo-smallprint">This is a visual example only. No digital certificate, legal signature or completed file is generated.</p>
                 <div className="sim-demo-buttons">
-                  <button className="sim-demo-secondary" type="button" onClick={() => setStage(1)}>Back</button>
+                  <button className="sim-demo-secondary" type="button" onClick={() => { clearDrawing(); setStage(1); }}>Back</button>
                   <button className="sim-demo-primary" type="button" disabled={!hasSignature} onClick={finishSigning}>
                     Complete sample signing
                   </button>
@@ -350,9 +358,18 @@ export function InteractiveDemo() {
                 <div className="sim-demo-paper-signature">
                   <span>Customer signature</span>
                   {stage === 3 ? (
-                    <strong className="sim-demo-paper-signed">
-                      {signatureMode === "type" ? typedSignature.trim() : "Sample handwritten signature"}
-                    </strong>
+                    signatureMode === "draw" && drawnSignatureUrl ? (
+                      <Image
+                        className="sim-demo-paper-signature-art"
+                        src={drawnSignatureUrl}
+                        alt="Sample handwritten signature drawn in this browser"
+                        width={260}
+                        height={70}
+                        unoptimized
+                      />
+                    ) : (
+                      <strong className="sim-demo-paper-signed">{typedSignature.trim()}</strong>
+                    )
                   ) : (
                     <em>Awaiting sample signature</em>
                   )}
