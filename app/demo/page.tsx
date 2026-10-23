@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import Link from "next/link";
 import type { Metadata } from "next";
 import "./demo.css";
+import "./demo-refinement.css";
 
 export const metadata: Metadata = {
   title: "Try the interactive Signy demo",
@@ -13,42 +14,44 @@ export const metadata: Metadata = {
 
 export default function DemoPage() {
   return (
-    <main id="top">
+    <main id="top" className="signy-demo-page">
       <SiteHeader />
-      <section className="border-b border-[var(--signy-border)] bg-white py-14 sm:py-20">
-        <div className="signy-shell grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <div>
-            <p className="section-kicker">Signy interactive demo</p>
-            <h1 className="page-title mt-5 max-w-3xl">
-              Experience a document-signing journey yourself.
-            </h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--signy-muted)] sm:text-lg">
-              Prepare a sample bank document, review it as a customer, add an example
-              signature and see a simulated administration record.
+      <section className="sim-demo-intro">
+        <div className="signy-shell sim-demo-intro-grid">
+          <div className="sim-demo-intro-copy">
+            <p className="sim-demo-intro-eyebrow">A hands-on introduction to Signy</p>
+            <h1>Try document signing for yourself.</h1>
+            <p className="sim-demo-intro-description">
+              Follow a real-world banking scenario, from preparing an agreement to
+              seeing the completed example. You control every step.
             </p>
+            <div className="sim-demo-intro-facts" aria-label="About the demonstration">
+              <span>No account required</span>
+              <span>Four guided steps</span>
+              <span>Works on your phone</span>
+            </div>
           </div>
-          <div className="rounded-xl border border-[var(--signy-border)] bg-[var(--signy-paper)] p-5 sm:p-6">
-            <h2 className="m-0 text-base font-semibold text-[var(--signy-ink)]">A safe place to explore</h2>
-            <p className="mt-3 mb-0 text-sm leading-7 text-[var(--signy-muted)]">
-              No account needed. All people, documents and records are fictional. The
-              experience runs in your browser and does not sign, save or transmit a real document.
-              This is a product illustration, not a live production transaction.
+          <aside className="sim-demo-intro-note" aria-label="Demo safety information">
+            <span className="sim-demo-intro-note-label">Practice environment</span>
+            <strong>A realistic experience, without the risk.</strong>
+            <p>
+              Every person and document is fictional. Nothing is signed,
+              saved or submitted to a real banking system.
             </p>
-          </div>
+          </aside>
         </div>
       </section>
 
-      <section className="bg-white py-11 sm:py-16" aria-label="Interactive Signy demonstration">
+      <section className="sim-demo-main-section" aria-label="Interactive Signy demonstration">
         <div className="signy-shell">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+          <div className="sim-demo-section-heading">
             <div>
-              <h2 className="m-0 text-xl font-semibold tracking-tight sm:text-2xl">Guided banking example</h2>
-              <p className="mt-2 mb-0 text-sm leading-6 text-[var(--signy-muted)]">
-                Four steps, with a realistic document preview throughout.
-              </p>
+              <p className="sim-demo-section-kicker">Your guided workspace</p>
+              <h2>Follow the customer signing journey</h2>
+              <p>Start with the first step. The document will update alongside your choices.</p>
             </div>
-            <Link href="/request-demo" className="text-sm font-semibold text-[var(--signy-plum-bright)] underline underline-offset-4">
-              Prefer a live demonstration?
+            <Link href="/request-demo" className="sim-demo-live-link">
+              Need a personalized demo?
             </Link>
           </div>
           <InteractiveDemo />
