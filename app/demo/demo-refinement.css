@@ -1,0 +1,539 @@
+/* Signy guided demo / second pass.
+ * Eye path: clear introduction -> active task -> primary action -> document.
+ * The visual vocabulary stays close to Signy's admin portal: warm-neutral
+ * surfaces, charcoal framing and carefully reserved indigo emphasis.
+ */
+
+.signy-demo-page {
+  background: #f7f8fc;
+  color: #1c2330;
+}
+.sim-demo-intro {
+  background: #f8f9fc;
+  border-bottom: 1px solid #e7eaf1;
+  padding-block: clamp(2.6rem, 5.6vw, 5.1rem);
+}
+.sim-demo-intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(17rem, .65fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+.sim-demo-intro-copy { max-width: 48rem; }
+.sim-demo-intro-eyebrow,
+.sim-demo-section-kicker {
+  margin: 0;
+  color: #4d58af;
+  font-weight: 690;
+  font-size: .9rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sim-demo-intro-copy h1 {
+  max-width: 47rem;
+  margin: 1.05rem 0 0;
+  font-size: clamp(2.35rem, 4vw, 3.65rem);
+  font-weight: 710;
+  letter-spacing: -.035em;
+  line-height: 1.105;
+  text-wrap: balance;
+  color: #151c2b;
+}
+.sim-demo-intro-description {
+  margin: 1.3rem 0 0;
+  max-width: 39rem;
+  color: #515a6c;
+  font-size: clamp(1rem, 1.34vw, 1.13rem);
+  line-height: 1.7;
+}
+.sim-demo-intro-facts {
+  display: flex;
+  gap: .7rem 1.4rem;
+  flex-wrap: wrap;
+  margin-top: 1.85rem;
+  color: #343f57;
+  font-size: .845rem;
+  font-weight: 630;
+}
+.sim-demo-intro-facts span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  border-bottom: 1px solid #bac1e1;
+}
+.sim-demo-intro-note {
+  position: relative;
+  border: 1px solid #d9dff1;
+  border-radius: .9rem;
+  background: #eff1fa;
+  padding: 1.65rem;
+  box-shadow: 0 12px 32px rgba(29,36,73,.035);
+}
+.sim-demo-intro-note::before {
+  content: "";
+  position: absolute;
+  top: 1.65rem;
+  bottom: 1.65rem;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #7782d6;
+}
+.sim-demo-intro-note-label {
+  display: block;
+  color: #4f5db0;
+  font-weight: 690;
+  font-size: .8rem;
+}
+.sim-demo-intro-note strong {
+  display: block;
+  margin-top: .8rem;
+  font-size: 1.18rem;
+  line-height: 1.36;
+  font-weight: 690;
+  letter-spacing: -.015em;
+  color: #252f49;
+}
+.sim-demo-intro-note p {
+  margin: .72rem 0 0;
+  color: #566078;
+  line-height: 1.65;
+  font-size: .84rem;
+}
+.sim-demo-main-section {
+  padding-block: clamp(2.4rem, 5vw, 4.3rem) clamp(4rem, 7vw, 6rem);
+  background: #fff;
+}
+.sim-demo-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.55rem;
+}
+.sim-demo-section-heading h2 {
+  margin: .55rem 0 0;
+  max-width: 52rem;
+  color: #1e2636;
+  font-size: clamp(1.45rem, 2.2vw, 2.05rem);
+  letter-spacing: -.025em;
+  line-height: 1.23;
+  font-weight: 690;
+}
+.sim-demo-section-heading p:not(.sim-demo-section-kicker) {
+  margin: .6rem 0 0;
+  color: #5a6474;
+  font-size: .94rem;
+  line-height: 1.65;
+}
+.sim-demo-live-link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+  color: #4754b4;
+  font-size: .88rem;
+  font-weight: 680;
+  border-bottom: 1px solid #a1aadf;
+}
+.sim-demo-live-link:hover {
+  color: #2f3c95;
+  border-bottom-color: #5e6ad2;
+}
+
+.sim-demo-frame {
+  border-color: #e1e5ed;
+  border-radius: 1rem;
+  box-shadow: 0 24px 70px rgba(17,26,49,.075);
+}
+.sim-demo-topbar {
+  padding: 1.16rem clamp(1.15rem, 2.5vw, 2rem);
+  background: #14171f;
+}
+.sim-demo-topbar-left strong {
+  font-size: .99rem;
+  font-weight: 720;
+  letter-spacing: -.01em;
+}
+.sim-demo-topbar-left div span {
+  margin-top: .1rem;
+  font-size: .8rem;
+  color: #ccd1db;
+}
+.sim-demo-appmark {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: .75rem;
+  background: #5e6ad2;
+}
+.sim-demo-mode {
+  border-color: #54586a;
+  background: #232735;
+  color: #e6e9ff;
+  border-radius: .5rem;
+  font-size: .765rem;
+}
+.sim-demo-progress {
+  background: #fff;
+  border-bottom: 1px solid #e3e7f0;
+}
+.sim-demo-progress-step {
+  position: relative;
+  gap: .68rem;
+  border-bottom: 4px solid transparent;
+  padding: 1.15rem clamp(.75rem, 2vw, 1.7rem) 1.05rem;
+  background: #fdfdff;
+  font-size: .92rem;
+  font-weight: 590;
+  color: #657085;
+}
+.sim-demo-progress-step.is-current {
+  background: #eef0ff;
+  color: #293781;
+  border-bottom-color: #5e6ad2;
+  font-weight: 730;
+}
+.sim-demo-progress-step.is-complete {
+  background: #fff;
+  color: #374158;
+  font-weight: 650;
+}
+.sim-demo-progress-number {
+  color: #586275;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.sim-demo-progress-step.is-current .sim-demo-progress-number { color: #3947a3; }
+.sim-demo-progress-active {
+  margin-left: auto;
+  font-size: .7rem;
+  font-weight: 730;
+  color: #4553b8;
+}
+.sim-demo-grid {
+  min-height: 37rem;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+}
+.sim-demo-control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: #fff;
+  padding: clamp(1.5rem, 3.4vw, 3rem);
+}
+.sim-demo-panel-heading { border-bottom: none; padding-bottom: 0; }
+.sim-demo-overline {
+  display: inline-flex;
+  background: #eef0ff;
+  color: #4352b0;
+  padding: .36rem .72rem;
+  border-radius: .45rem;
+  font-weight: 740;
+  font-size: .82rem;
+}
+.sim-demo-panel-heading h2 {
+  margin-top: .82rem;
+  color: #161e2e;
+  font-size: clamp(1.92rem, 2.6vw, 2.5rem);
+  letter-spacing: -.03em;
+  line-height: 1.11;
+  font-weight: 735;
+}
+.sim-demo-panel-heading > p {
+  margin-top: .55rem;
+  font-size: .9rem;
+  line-height: 1.6;
+  color: #687285;
+}
+.sim-demo-focus {
+  margin-top: 1.6rem;
+  padding: 1.35rem 1.4rem;
+  border-radius: .8rem;
+  border: 1px solid #d9def8;
+  border-left: 4px solid #5e6ad2;
+  background: #f2f3ff;
+}
+.sim-demo-focus-label {
+  color: #4c59a8;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.sim-demo-focus h3 {
+  margin: .48rem 0 0;
+  color: #18224a;
+  font-size: clamp(1.1rem, 1.6vw, 1.32rem);
+  line-height: 1.3;
+  font-weight: 720;
+  letter-spacing: -.012em;
+}
+.sim-demo-focus p {
+  margin: .45rem 0 0;
+  color: #444e70;
+  font-size: .86rem;
+  line-height: 1.65;
+}
+.sim-demo-form {
+  gap: .7rem;
+  padding-top: 1.5rem;
+}
+.sim-demo-help {
+  margin: 0 0 .48rem;
+  font-size: .88rem;
+  line-height: 1.6;
+  color: #535d6e;
+}
+.sim-demo-form > label:not(.sim-demo-check) {
+  margin-top: .65rem;
+  color: #283244;
+  font-size: .87rem;
+  font-weight: 695;
+}
+.sim-demo-form input:not([type="checkbox"]), .sim-demo-form select {
+  min-height: 3.35rem;
+  border-radius: .68rem !important;
+  border-color: #cfd5e1 !important;
+  font-size: .94rem;
+  padding-inline: .98rem;
+  box-shadow: 0 1px 2px rgba(17,26,49,.025);
+}
+.sim-demo-form select:hover,
+.sim-demo-form input:not([type="checkbox"]):hover {
+  border-color: #9da8d5 !important;
+}
+.sim-demo-local-note {
+  margin: .7rem 0 .15rem;
+  color: #637085;
+  font-size: .8rem;
+  line-height: 1.6;
+}
+.sim-demo-info {
+  background: #f8f9fc;
+  border-color: #e2e6ef;
+  margin: .35rem 0;
+  padding: 1.1rem 1.2rem;
+}
+.sim-demo-document-summary strong { font-size: .96rem; }
+.sim-demo-document-summary p { font-size: .82rem; }
+.sim-demo-summary-caption {
+  display: block;
+  font-size: .78rem;
+  font-weight: 680;
+  color: #4959b2;
+  margin-bottom: .5rem;
+}
+.sim-demo-jump-link {
+  display: inline-flex;
+  padding-block: .35rem;
+  color: #3848a7;
+  font-size: .83rem;
+  font-weight: 690;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sim-demo-check {
+  margin-block: .65rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid #dfe3f3;
+  border-radius: .76rem;
+  background: #f9faff;
+  color: #303b55;
+  gap: .85rem;
+  font-weight: 560;
+  line-height: 1.65;
+}
+.sim-demo-check input { width: 1.2rem; height: 1.2rem; margin-top: .15rem; }
+.sim-demo-buttons { margin-top: 1.2rem; gap: .7rem; }
+.sim-demo-primary {
+  width: 100%;
+  min-height: 3.6rem;
+  font-size: .96rem;
+  font-weight: 730;
+  background: #5966cd;
+  border-color: #5966cd;
+  border-radius: .7rem;
+  box-shadow: 0 6px 18px rgba(78,91,194,.16);
+}
+.sim-demo-primary:hover:not(:disabled) {
+  background: #4454bb;
+  border-color: #4454bb;
+  box-shadow: 0 8px 23px rgba(78,91,194,.22);
+}
+.sim-demo-primary:disabled {
+  opacity: 1;
+  background: #edf0f5;
+  border-color: #d9dfe8;
+  color: #687486;
+  box-shadow: none;
+}
+.sim-demo-secondary {
+  min-height: 3.6rem;
+  padding-inline: 1.5rem;
+  font-size: .89rem;
+  font-weight: 700;
+}
+.sim-demo-buttons > .sim-demo-primary { flex: 1 1 11rem; width: auto; }
+.sim-demo-sign-tabs {
+  padding: .35rem;
+  background: #eef0f7;
+}
+.sim-demo-sign-tabs button {
+  padding-block: .88rem;
+  font-size: .9rem;
+  font-weight: 660;
+}
+.sim-demo-sign-tabs button.is-active {
+  color: #263881;
+  border-color: #c4cbed;
+  box-shadow: 0 2px 6px rgba(42,52,112,.06);
+}
+.sim-demo-signature-preview {
+  min-height: 7.2rem;
+  padding: 1rem 1.2rem 1.4rem;
+  background: #fbfcff;
+  border-style: dashed;
+  border-color: #cbd1e7;
+}
+.sim-demo-signature-preview small { font-size: .83rem; font-weight: 650; }
+.sim-demo-canvas { background: #fcfcff; border: 1px dashed #9fa9d9; height: 11rem; }
+.sim-demo-canvas:focus-visible { outline: 3px solid #929af1; }
+.sim-demo-smallprint {
+  padding: .4rem 0;
+  color: #596679;
+  font-size: .82rem;
+}
+.sim-demo-complete-badge {
+  padding: .65rem .9rem;
+  font-size: .86rem;
+  border-color: #b4ddcb;
+  background: #e9f7f0;
+  font-weight: 730;
+}
+.sim-demo-success-title {
+  margin-top: .7rem;
+  color: #145b40;
+  font-size: clamp(1.5rem, 2vw, 1.85rem);
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+.sim-demo-record {
+  box-shadow: 0 4px 14px rgba(17, 26, 49,.035);
+}
+.sim-demo-record-row { padding: 1rem 1.05rem; font-size: .85rem; }
+.sim-demo-record-row .sim-demo-status {
+  display: inline-block;
+  width: fit-content;
+  padding: .35rem .65rem;
+  border-radius: .45rem;
+  color: #156042;
+  background: #e6f5ec;
+}
+
+.sim-demo-document-panel {
+  background: #f0f2f7;
+  border-left-color: #e1e5ef;
+}
+.sim-demo-document-toolbar {
+  background: #f7f8fc;
+  padding: 1.2rem 1.45rem;
+}
+.sim-demo-document-toolbar div span {
+  color: #4652a3;
+  font-weight: 710;
+  font-size: .82rem;
+}
+.sim-demo-document-toolbar div strong { margin-top: .13rem; font-size: .9rem; }
+.sim-demo-document-tag {
+  color: #505e76;
+  background: #e9edf4;
+  font-size: .77rem;
+}
+.sim-demo-document-wrap {
+  padding: clamp(1.25rem, 3.1vw, 3rem);
+  background: #f0f2f7;
+  scroll-margin-top: 1.5rem;
+}
+.sim-demo-paper {
+  max-width: 34.5rem;
+  border-color: #dce0e9;
+  box-shadow: 0 20px 42px rgba(22,33,58,.12);
+  padding: clamp(1.35rem, 3vw, 2.7rem);
+}
+.sim-demo-paper h3 { color: #202a3b; }
+.sim-demo-paper-rule { background: #364260; }
+.sim-demo-paper-header strong { color: #222c3f; }
+.sim-demo-paper-detail strong { color: #2b3445; }
+.sim-demo-paper-signature {
+  border-radius: .3rem;
+  padding-top: .6rem;
+}
+.sim-demo-document-bottom {
+  font-size: .78rem;
+  color: #515e70;
+  background: #f7f8fc;
+}
+.sim-demo-after {
+  border-top: 1px solid #e8ebf2;
+  margin-top: 1.45rem;
+  padding: 1.55rem .2rem;
+}
+.sim-demo-after p { color: #4b5567; font-weight: 580; }
+.sim-demo-after a { color: #3e4cad; font-weight: 700; }
+
+@media (max-width: 1040px) {
+  .sim-demo-intro-grid { grid-template-columns: minmax(0,1fr) minmax(15rem,.58fr); gap: 2rem; }
+  .sim-demo-grid { grid-template-columns: minmax(0, .98fr) minmax(0,1.02fr); }
+  .sim-demo-progress-active { display: none; }
+}
+@media (max-width: 900px) {
+  .sim-demo-intro-grid { grid-template-columns: minmax(0,1fr); gap: 1.6rem; }
+  .sim-demo-intro-note { max-width: 42rem; }
+  .sim-demo-grid { grid-template-columns: minmax(0,1fr); }
+  .sim-demo-control-panel { padding: 1.55rem; }
+  .sim-demo-document-panel { border-top-color: #e0e4ef; }
+  .sim-demo-progress-active { display: none; }
+}
+@media (max-width: 640px) {
+  .sim-demo-intro { padding-block: 2.45rem 2.15rem; }
+  .sim-demo-intro-copy h1 { font-size: clamp(2rem, 7.4vw, 2.45rem); line-height: 1.14; margin-top: .7rem; }
+  .sim-demo-intro-description { margin-top: 1rem; font-size: .99rem; line-height: 1.65; }
+  .sim-demo-intro-facts { margin-top: 1.2rem; gap: .3rem .9rem; font-size: .76rem; }
+  .sim-demo-intro-facts span { min-height: 1.5rem; }
+  .sim-demo-intro-note { padding: .92rem 1rem; border-radius: .75rem; }
+  .sim-demo-intro-note::before { top: .75rem; bottom: .75rem; }
+  .sim-demo-intro-note strong { margin-top: .24rem; font-size: .92rem; line-height: 1.4; }
+  .sim-demo-intro-note-label { font-size: .73rem; }
+  .sim-demo-intro-note p { font-size: .77rem; margin-top: .4rem; line-height: 1.4; }
+  .sim-demo-main-section { padding-block: 2rem 3rem; }
+  .sim-demo-section-heading { display: block; margin-bottom: 1rem; }
+  .sim-demo-section-heading h2 { font-size: 1.4rem; }
+  .sim-demo-section-heading p:not(.sim-demo-section-kicker) { font-size: .85rem; margin-top: .4rem; }
+  .sim-demo-live-link { min-height: 2rem; margin-top: .6rem; font-size: .83rem; }
+  .sim-demo-topbar { padding: .88rem 1rem; }
+  .sim-demo-topbar-left strong { font-size: .88rem; }
+  .sim-demo-mode { font-size: .67rem; }
+  .sim-demo-progress-step {
+    padding: .8rem .2rem .74rem;
+    font-size: .76rem;
+    gap: .3rem;
+  }
+  .sim-demo-progress-step.is-current { border-bottom-width: 4px; }
+  .sim-demo-control-panel { padding: 1.25rem 1.1rem 1.65rem; }
+  .sim-demo-panel-heading h2 { font-size: 2.1rem; margin-top: .72rem; }
+  .sim-demo-focus { padding: 1rem 1rem; margin-top: 1.2rem; }
+  .sim-demo-focus h3 { font-size: 1.15rem; }
+  .sim-demo-focus p { font-size: .82rem; }
+  .sim-demo-form { padding-top: 1rem; }
+  .sim-demo-form input:not([type="checkbox"]), .sim-demo-form select { min-height: 3.3rem; }
+  .sim-demo-primary, .sim-demo-secondary { min-height: 3.5rem; }
+  .sim-demo-buttons { flex-direction: column-reverse; }
+  .sim-demo-buttons > .sim-demo-primary { flex: none; width: 100%; }
+  .sim-demo-document-wrap { padding: .85rem; }
+  .sim-demo-paper { padding: 1.35rem 1.15rem; }
+  .sim-demo-document-toolbar { padding: .9rem 1rem; }
+  .sim-demo-document-tag { font-size: .7rem; }
+  .sim-demo-after { margin-top: 1rem; padding: 1.35rem .1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim-demo * { scroll-behavior: auto; }
+}
