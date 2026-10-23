@@ -54,7 +54,7 @@ export default function RequestDemoPage() {
       <section className="signy-shell py-14 sm:py-20">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <div className="lg:pr-8">
-            <h2 className="section-title max-w-xl">What you'll see in a demo</h2>
+            <h2 className="section-title max-w-xl">What you will see in a demo</h2>
             <p className="mt-4 max-w-lg text-base leading-7 text-[var(--signy-muted)]">
               An example signing journey, followed by questions about your own process.
               The walkthrough is adjusted to capabilities available for your intended setup.
