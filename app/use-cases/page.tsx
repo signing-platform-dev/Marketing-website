@@ -47,7 +47,6 @@ export default function UseCasesPage() {
                   <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--signy-muted)]">{useCase.eyebrow}</div>
                   <h2 className="resource-card-title">{useCase.label}</h2>
                   <p className="resource-card-copy max-w-xl">{useCase.outcome}</p>
-                  <span className="slack-card-arrow" aria-hidden="true">↗</span>
                 </div>
               </Link>
             );
