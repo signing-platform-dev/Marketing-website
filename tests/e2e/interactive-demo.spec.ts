@@ -60,6 +60,7 @@ test("drawing can be cleared and does not submit any real request", async ({ pag
   await page.getByRole("button", { name: "Continue to signing" }).click();
   await page.getByRole("button", { name: "Draw signature" }).click();
   const canvas = page.locator(".sim-demo-canvas");
+  await canvas.scrollIntoViewIfNeeded();
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
   if (box) {
