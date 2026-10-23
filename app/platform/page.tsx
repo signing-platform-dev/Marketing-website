@@ -58,7 +58,6 @@ export default function PlatformPage() {
                 <h3 className="text-xl font-semibold tracking-[-0.035em]">{title}</h3>
                 <p className="mt-3 text-sm leading-6 text-[var(--signy-muted)]">{copy}</p>
               </div>
-              <span className="slack-card-arrow" aria-hidden="true">↗</span>
             </article>
           ))}
         </div>
@@ -82,7 +81,7 @@ export default function PlatformPage() {
         <p className="section-kicker">See it in context</p>
         <h2 className="large-section-title mx-auto mt-5 max-w-4xl">Explore where this signing layer can fit in real organizational stories.</h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/solutions" className="button-dark button-large">Solutions by industry <span aria-hidden="true">↗</span></Link>
+          <Link href="/solutions" className="button-dark button-large">Solutions by industry</Link>
           <Link href="/trust" className="button-light button-large">How public claims are governed</Link>
         </div>
       </section>
