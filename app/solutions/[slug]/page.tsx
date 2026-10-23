@@ -46,7 +46,7 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
       <section className="border-b border-[var(--signy-border)] bg-white py-20 sm:py-28">
         <div className="signy-shell grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <div>
-            <Link href="/solutions" className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--signy-accent-strong)]">← All industries</Link>
+            <Link href="/solutions" className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--signy-accent-strong)]">All industries</Link>
             <div className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--signy-muted)]">{industry.eyebrow}</div>
             <h1 className="page-title mt-4">{industry.label}</h1>
           </div>
@@ -76,7 +76,6 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
                 <article key={step} className="slack-card role-card">
                   <span className="role-card-number">0{index + 1}</span>
                   <h2 className="mt-8 text-xl font-semibold tracking-[-0.035em]">{step}</h2>
-                  <span className="slack-card-arrow" aria-hidden="true">↗</span>
                 </article>
               ))}
             </div>
@@ -111,7 +110,7 @@ export default async function IndustryPage({ params }: IndustryPageProps) {
               Hardware support, integrations, security properties, compliance, certification, availability, scale and production-readiness statements remain governed by the Public Claims Register and the formal audit evidence.
             </p>
           </div>
-          <Link href="/#demo" className="button-dark button-large">Discuss this workflow <span aria-hidden="true">↗</span></Link>
+          <Link href="/#demo" className="button-dark button-large">Discuss this workflow</Link>
         </div>
       </section>
 
